@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+*.log
+
+# Données brutes et résultats détaillés : non versionnés.
+data/*
+!data/.gitkeep
+outputs/*
+!outputs/.gitkeep
+
+# Le site publié (docs/) est versionné, lui.

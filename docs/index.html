@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analyse des ventes en ligne — Tableau de bord</title>
+<meta name="description" content="Tableau de bord public du mini-projet Big Data : analyse des ventes en ligne avec Pandas et PySpark.">
+<style>
+  :root{
+    --navy:#0b2a3d; --navy-2:#123f59; --teal:#12a4a4; --teal-soft:#e3f6f5;
+    --gold:#d9a520; --violet:#7d6bb0; --ink:#13212b; --muted:#5d7180;
+    --line:#dbe5ea; --bg:#f4f8fa; --card:#ffffff; --ok:#1f8a70;
+    --radius:18px; --shadow:0 10px 30px rgba(11,42,61,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55}
+  a{color:var(--teal);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  .hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 55%,#176b87 100%);
+    color:#fff;padding:52px 22px 44px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;
+    border-radius:50%;background:rgba(18,164,164,.18)}
+  .hero::before{content:"";position:absolute;left:-90px;bottom:-160px;width:320px;height:320px;
+    border-radius:50%;background:rgba(217,165,32,.14)}
+  .wrap{max-width:1180px;margin:0 auto;position:relative;z-index:1}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;letter-spacing:.14em;
+    text-transform:uppercase;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
+    padding:7px 13px;border-radius:999px;color:#dff6f4}
+  .dot{width:8px;height:8px;border-radius:50%;background:#5ee0c8;box-shadow:0 0 0 4px rgba(94,224,200,.2)}
+  h1{font-size:clamp(1.8rem,4vw,3rem);line-height:1.1;margin:18px 0 10px;letter-spacing:-.02em}
+  .hero p{max-width:760px;color:#d5e6ee;margin:0;font-size:1.03rem}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;font-size:.86rem}
+  .chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+    padding:7px 12px;border-radius:999px;color:#e8f4f8}
+
+  main{max-width:1180px;margin:-28px auto 0;padding:0 22px 70px;position:relative;z-index:2}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 18px 16px;box-shadow:var(--shadow)}
+  .kpi .label{font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+    font-weight:600}
+  .kpi .value{font-size:1.55rem;font-weight:750;letter-spacing:-.02em;margin:6px 0 2px;
+    color:var(--navy)}
+  .kpi .hint{font-size:.78rem;color:var(--muted)}
+  .kpi.highlight{border-top:4px solid var(--teal)}
+  .kpi.gold{border-top:4px solid var(--gold)}
+
+  section{margin-top:34px}
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;
+    flex-wrap:wrap;margin-bottom:12px}
+  h2{font-size:1.3rem;margin:0;letter-spacing:-.01em;color:var(--navy)}
+  .section-head p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:860px){.grid-2{grid-template-columns:1fr}}
+  .chart{width:100%;height:380px}
+  .chart.tall{height:430px}
+
+  .insight{display:flex;gap:12px;align-items:flex-start;background:var(--teal-soft);
+    border:1px solid #bfe9e6;border-radius:14px;padding:13px 15px;margin-top:12px;
+    font-size:.9rem;color:#155e5e}
+  .insight strong{color:#0b4a4a}
+  .insight .ico{font-size:1.15rem;line-height:1.2}
+
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  tbody tr:hover{background:#f7fbfc}
+  .num{font-variant-numeric:tabular-nums}
+  details summary{cursor:pointer;font-weight:600;color:var(--navy);padding:4px 0}
+  details[open] summary{margin-bottom:8px}
+
+  .downloads{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .btn{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);
+    color:var(--navy);padding:9px 13px;border-radius:11px;font-size:.86rem;font-weight:600;
+    box-shadow:0 2px 6px rgba(11,42,61,.04)}
+  .btn:hover{background:var(--teal-soft);border-color:#bfe9e6;text-decoration:none}
+  .btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .btn.primary:hover{background:var(--navy-2)}
+
+  .notes{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+  @media(max-width:860px){.notes{grid-template-columns:1fr}}
+  .notes ul{margin:8px 0 0;padding-left:20px;color:#334b5b;font-size:.9rem}
+  .notes li{margin:6px 0}
+  .tag{display:inline-block;background:var(--teal-soft);color:#0f6b6b;font-size:.74rem;
+    font-weight:700;padding:4px 9px;border-radius:999px;margin:0 6px 6px 0}
+  footer{max-width:1180px;margin:0 auto;padding:26px 22px 46px;color:var(--muted);font-size:.84rem;
+    border-top:1px solid var(--line)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span> Mini-projet Big Data · Pandas + PySpark</span>
+    <h1>Analyse des ventes en ligne</h1>
+    <p>Comment les ventes d’une boutique en ligne évoluent-elles dans le temps et
+      comment se répartissent-elles entre produits, pays et jours de la semaine ?
+      Explorez les résultats du jeu de données public UCI <em>Online Retail</em>.</p>
+    <div class="hero-meta">
+      <span class="chip">📦 541 909 transactions d’origine</span>
+      <span class="chip">🗓️ Déc. 2010 – Déc. 2011</span>
+      <span class="chip">💷 Montants en GBP</span>
+      <span class="chip" id="genere-le">Généré récemment</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="kpis" id="kpis" aria-label="Indicateurs clés"></div>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2>Évolution du chiffre d’affaires</h2>
+        <p>Chiffre d’affaires mensuel et nombre de factures distinctes.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div id="chart-mensuel" class="chart" role="img"
+        aria-label="Graphique du chiffre d’affaires par mois"></div>
+      <div class="insight" id="insight-mensuel"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2>Produits et marchés</h2>
+        <p>Les dix premiers produits et pays par chiffre d’affaires.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div id="chart-produits" class="chart tall" role="img"
+          aria-label="Graphique des dix produits au chiffre d’affaires le plus élevé"></div>
+        <div class="insight" id="insight-produits"></div>
+      </div>
+      <div class="card">
+        <div id="chart-pays" class="chart tall" role="img"
+          aria-label="Graphique des dix pays au chiffre d’affaires le plus élevé"></div>
+        <div class="insight" id="insight-pays"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2>Rythme hebdomadaire</h2>
+        <p>Chiffre d’affaires regroupé par jour de la semaine.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div id="chart-jours" class="chart" role="img"
+        aria-label="Graphique du chiffre d’affaires par jour de la semaine"></div>
+      <div class="insight" id="insight-jours"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2>Données détaillées</h2>
+        <p>Les tableaux utilisés pour construire les graphiques.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <details open>
+          <summary>Chiffre d’affaires par mois</summary>
+          <table id="table-mensuel">
+            <thead><tr><th>Mois</th><th>Chiffre d’affaires (GBP)</th><th>Factures</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </details>
+      </div>
+      <div class="card">
+        <details open>
+          <summary>Top 10 produits</summary>
+          <table id="table-produits">
+            <thead><tr><th>Produit</th><th>Code</th><th>CA (GBP)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2>Méthode, limites et téléchargements</h2>
+        <p>Ce qui a été fait, ce que les chiffres ne disent pas, et les fichiers sources.</p>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="card">
+        <h3 style="margin:0 0 6px;font-size:1rem;color:var(--navy)">Méthode</h3>
+        <ul>
+          <li><strong>Pandas</strong> : lecture du classeur Excel, contrôle des types,
+            mesure des valeurs manquantes et des doublons, nettoyage et calcul de
+            <code>quantité × prix unitaire</code>.</li>
+          <li><strong>PySpark</strong> en mode local : filtrage, regroupements et
+            agrégations distribuées sur le CSV propre.</li>
+          <li><strong>Matplotlib</strong> : graphiques PNG ; <strong>Plotly</strong> :
+            version interactive de ce tableau de bord.</li>
+          <li><strong>Nettoyage</strong> : annulations (factures commençant par C),
+            quantités ≤ 0 et prix ≤ 0 exclus ; clients inconnus conservés.</li>
+          <li><strong>Classement produits</strong> : seules les références à 5 chiffres
+            (éventuellement suivies de lettres) sont retenues. Le port, les frais et
+            les bons cadeaux restent dans le chiffre d’affaires total, mais sont
+            exclus du top produits.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 6px;font-size:1rem;color:var(--navy)">À garder en tête</h3>
+        <p style="margin:0;font-size:.9rem;color:#334b5b">
+          Le chiffre d’affaires n’est pas le bénéfice : les coûts ne sont pas fournis.
+          Les données concernent une seule boutique et une période historique courte
+          (décembre 2011 est partiel : arrêt au 9 décembre). Les résultats ne se
+          généralisent pas à tout le commerce en ligne et ne prouvent pas les causes
+          des variations.</p>
+        <div style="margin-top:12px">
+          <span class="tag">Source UCI</span><span class="tag">Licence CC BY 4.0</span>
+          <span class="tag">Données agrégées</span>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3 style="margin:0 0 4px;font-size:1rem;color:var(--navy)">Télécharger</h3>
+      <p style="margin:0 0 10px;color:var(--muted);font-size:.88rem">
+        Les tableaux agrégés et les images du rapport.</p>
+      <div class="downloads">
+        <a class="btn primary" href="assets/ventes_mensuelles.csv" download>⬇ CA mensuel (CSV)</a>
+        <a class="btn" href="assets/top_produits.csv" download>⬇ Top produits (CSV)</a>
+        <a class="btn" href="assets/ventes_par_pays.csv" download>⬇ Ventes par pays (CSV)</a>
+        <a class="btn" href="assets/ventes_par_jour.csv" download>⬇ Ventes par jour (CSV)</a>
+        <a class="btn" href="assets/01_chiffre_affaires_mensuel.png" download>🖼 CA mensuel</a>
+        <a class="btn" href="assets/02_top_produits.png" download>🖼 Top produits</a>
+        <a class="btn" href="assets/03_ventes_par_pays.png" download>🖼 Pays</a>
+        <a class="btn" href="assets/04_ventes_par_jour.png" download>🖼 Jours</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap" style="padding:0">
+    Mini-projet Big Data — Analyse des ventes en ligne · Données :
+    <a href="https://archive.ics.uci.edu/dataset/352/online+retail" target="_blank" rel="noopener">
+      UCI Online Retail</a> (Chen, 2015, CC BY 4.0) · Généré le
+    <span id="footer-date">—</span>.
+  </div>
+</footer>
+
+<script src="assets/plotly.min.js"></script>
+<script>
+/* Repli si le fichier Plotly local est absent (ouverture hors ligne). */
+if (typeof Plotly === "undefined") {
+  document.write('<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"><\/script>');
+}
+</script>
+<script>
+const D = {"genere_le": "04/12/2026 20:45 UTC", "indicateurs": {"lignes_initiales": 541909, "cellules_manquantes_initiales": 136534, "doublons_exacts_initiaux": 5268, "lignes_supprimees_valeurs_manquantes": 0, "doublons_exacts_supprimes": 5268, "annulations_exclues": 9251, "lignes_non_positives_exclues": 2512, "lignes_apres_nettoyage": 524878, "part_conservee_pct": 96.86, "lignes_analysees": 524878, "chiffre_affaires_total": 10642110.8, "nombre_factures": 19960, "nombre_clients_identifies": 4338, "montant_moyen_ligne": 20.28, "quantites_vendues": 5572420, "nombre_produits": 3900, "lignes_produits": 522504, "chiffre_affaires_produits": 10246820.87, "part_produits_pct": 96.29, "pays_avec_ventes": 38, "premier_mois": "2010-12", "dernier_mois": "2011-12"}, "mensuel": [{"mois": "2010-12", "chiffre_affaires": 821452.73, "factures": 1559}, {"mois": "2011-01", "chiffre_affaires": 689811.61, "factures": 1086}, {"mois": "2011-02", "chiffre_affaires": 522545.56, "factures": 1100}, {"mois": "2011-03", "chiffre_affaires": 716215.26, "factures": 1454}, {"mois": "2011-04", "chiffre_affaires": 536968.49, "factures": 1246}, {"mois": "2011-05", "chiffre_affaires": 769296.61, "factures": 1681}, {"mois": "2011-06", "chiffre_affaires": 760547.01, "factures": 1533}, {"mois": "2011-07", "chiffre_affaires": 718076.12, "factures": 1475}, {"mois": "2011-08", "chiffre_affaires": 757841.38, "factures": 1361}, {"mois": "2011-09", "chiffre_affaires": 1056435.19, "factures": 1837}, {"mois": "2011-10", "chiffre_affaires": 1151263.73, "factures": 2040}, {"mois": "2011-11", "chiffre_affaires": 1503866.78, "factures": 2769}, {"mois": "2011-12", "chiffre_affaires": 637790.33, "factures": 819}], "produits": [{"stock_code": "22423", "description": "REGENCY CAKESTAND 3 TIER", "chiffre_affaires": 174156.54}, {"stock_code": "23843", "description": "PAPER CRAFT , LITTLE BIRDIE", "chiffre_affaires": 168469.6}, {"stock_code": "85123A", "description": "WHITE HANGING HEART T-LIGHT HOLDER", "chiffre_affaires": 104284.24}, {"stock_code": "47566", "description": "PARTY BUNTING", "chiffre_affaires": 99445.23}, {"stock_code": "85099B", "description": "JUMBO BAG RED RETROSPOT", "chiffre_affaires": 94159.81}, {"stock_code": "23166", "description": "MEDIUM CERAMIC TOP STORAGE JAR", "chiffre_affaires": 81700.92}, {"stock_code": "23084", "description": "RABBIT NIGHT LIGHT", "chiffre_affaires": 66870.03}, {"stock_code": "22086", "description": "PAPER CHAIN KIT 50'S CHRISTMAS", "chiffre_affaires": 64875.59}, {"stock_code": "84879", "description": "ASSORTED COLOUR BIRD ORNAMENT", "chiffre_affaires": 58927.62}, {"stock_code": "79321", "description": "CHILLI LIGHTS", "chiffre_affaires": 54096.36}], "pays": [{"country": "United Kingdom", "chiffre_affaires": 9001744.09, "factures": 18019}, {"country": "Netherlands", "chiffre_affaires": 285446.34, "factures": 94}, {"country": "EIRE", "chiffre_affaires": 283140.52, "factures": 288}, {"country": "Germany", "chiffre_affaires": 228678.4, "factures": 457}, {"country": "France", "chiffre_affaires": 209625.37, "factures": 392}, {"country": "Australia", "chiffre_affaires": 138453.81, "factures": 57}, {"country": "Spain", "chiffre_affaires": 61558.56, "factures": 90}, {"country": "Switzerland", "chiffre_affaires": 57067.6, "factures": 54}, {"country": "Belgium", "chiffre_affaires": 41196.34, "factures": 98}, {"country": "Sweden", "chiffre_affaires": 38367.83, "factures": 36}], "jours": [{"jour": "Lundi", "chiffre_affaires": 1775782.07, "factures": 3126}, {"jour": "Mardi", "chiffre_affaires": 2175700.51, "factures": 3554}, {"jour": "Mercredi", "chiffre_affaires": 1847074.38, "factures": 3690}, {"jour": "Jeudi", "chiffre_affaires": 2199292.57, "factures": 4246}, {"jour": "Vendredi", "chiffre_affaires": 1837470.49, "factures": 3140}, {"jour": "Dimanche", "chiffre_affaires": 806790.78, "factures": 2204}]};
+
+const nf = new Intl.NumberFormat("fr-FR", {maximumFractionDigits: 0});
+const nf2 = new Intl.NumberFormat("fr-FR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const money = v => nf2.format(v) + " £";
+const money0 = v => nf.format(Math.round(v)) + " £";
+const axisMoney = v => {
+  if (Math.abs(v) >= 1e6) return (v / 1e6).toLocaleString("fr-FR", {maximumFractionDigits: 1}) + " M£";
+  if (Math.abs(v) >= 1e3) return (v / 1e3).toLocaleString("fr-FR", {maximumFractionDigits: 0}) + " k£";
+  return nf.format(v) + " £";
+};
+
+const BASE_LAYOUT = {
+  font: {family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif',
+         color: "#334b5b", size: 12.5},
+  paper_bgcolor: "rgba(0,0,0,0)",
+  plot_bgcolor: "rgba(0,0,0,0)",
+  margin: {l: 62, r: 22, t: 18, b: 54},
+  hoverlabel: {bgcolor: "#0b2a3d", font: {color: "#fff"}},
+  showlegend: false
+};
+const CONFIG = {displayModeBar: false, responsive: true};
+const AXIS = {
+  gridcolor: "#e6eef2", zerolinecolor: "#cddbe2", linecolor: "#cddbe2",
+  tickfont: {size: 12}
+};
+
+function kpiCard(label, value, hint, cls) {
+  return `<div class="kpi ${cls || ""}">
+    <div class="label">${label}</div>
+    <div class="value">${value}</div>
+    <div class="hint">${hint || ""}</div>
+  </div>`;
+}
+
+const I = D.indicateurs;
+document.getElementById("kpis").innerHTML = [
+  kpiCard("Chiffre d’affaires", money0(I.chiffre_affaires_total),
+    "Ventes positives retenues", "highlight"),
+  kpiCard("Factures", nf.format(I.nombre_factures), "Factures distinctes"),
+  kpiCard("Clients identifiés", nf.format(I.nombre_clients_identifies),
+    "Hors clients sans identifiant", "gold"),
+  kpiCard("Lignes analysées", nf.format(I.lignes_analysees),
+    "Après nettoyage des transactions"),
+  kpiCard("Produits distincts", nf.format(I.nombre_produits),
+    "Références produit analysées"),
+  kpiCard("Quantités vendues", nf.format(I.quantites_vendues), "Articles facturés"),
+  kpiCard("Panier moyen ligne", money(I.montant_moyen_ligne), "Montant moyen d’une ligne")
+].join("");
+
+document.getElementById("genere-le").textContent = "Généré le " + D.genere_le;
+document.getElementById("footer-date").textContent = D.genere_le;
+
+/* ---------- Graphique mensuel : barres CA + courbe factures ---------- */
+{
+  const mois = D.mensuel.map(r => r.mois);
+  const ca = D.mensuel.map(r => r.chiffre_affaires);
+  const factures = D.mensuel.map(r => r.factures);
+  Plotly.newPlot("chart-mensuel", [
+    {
+      type: "bar", x: mois, y: ca, name: "Chiffre d’affaires",
+      marker: {color: "#176B87"}, yaxis: "y",
+      hovertemplate: "<b>%{x}</b><br>CA : %{y:,.0f} £<extra></extra>"
+    },
+    {
+      type: "scatter", mode: "lines+markers", x: mois, y: factures,
+      name: "Factures", yaxis: "y2", line: {color: "#d9a520", width: 2.4},
+      marker: {size: 6, color: "#d9a520"},
+      hovertemplate: "<b>%{x}</b><br>Factures : %{y:,.0f}<extra></extra>"
+    }
+  ], Object.assign({}, BASE_LAYOUT, {
+    xaxis: Object.assign({}, AXIS, {type: "category"}),
+    yaxis: Object.assign({}, AXIS, {title: {text: "Chiffre d’affaires (GBP)"}, tickprefix: ""}),
+    yaxis2: {overlaying: "y", side: "right", showgrid: false,
+      title: {text: "Factures"}, tickfont: {size: 12}, color: "#8a6a10"},
+    margin: {l: 70, r: 58, t: 18, b: 60},
+    bargap: 0.32
+  }), CONFIG);
+
+  let maxM = D.mensuel[0], minM = D.mensuel[0];
+  D.mensuel.forEach(r => {
+    if (r.chiffre_affaires > maxM.chiffre_affaires) maxM = r;
+    if (r.chiffre_affaires < minM.chiffre_affaires) minM = r;
+  });
+  document.getElementById("insight-mensuel").innerHTML =
+    `<span class="ico">📈</span><div><strong>${maxM.mois}</strong> est le mois au plus
+     fort chiffre d’affaires (<strong>${money0(maxM.chiffre_affaires)}</strong>), contre
+     <strong>${money0(minM.chiffre_affaires)}</strong> en <strong>${minM.mois}</strong>.
+     Le graphique décrit la période, il n’explique pas seul les causes des variations.</div>`;
+}
+
+/* ---------- Produits ---------- */
+{
+  const rows = D.produits.slice().reverse();
+  const noms = rows.map(r => r.description);
+  const ca = rows.map(r => r.chiffre_affaires);
+  const codes = rows.map(r => r.stock_code);
+  Plotly.newPlot("chart-produits", [{
+    type: "bar", orientation: "h", x: ca, y: noms,
+    marker: {color: "#64CCC5"},
+    customdata: codes,
+    hovertemplate: "<b>%{y}</b><br>Code : %{customdata}<br>CA : %{x:,.0f} £<extra></extra>"
+  }], Object.assign({}, BASE_LAYOUT, {
+    margin: {l: 150, r: 24, t: 10, b: 46},
+    xaxis: Object.assign({}, AXIS, {tickformat: ",.0f"}),
+    yaxis: Object.assign({}, AXIS, {automargin: true}),
+    bargap: 0.28
+  }), CONFIG);
+
+  const top = D.produits[0];
+  document.getElementById("insight-produits").innerHTML =
+    `<span class="ico">🏆</span><div><strong>${top.description}</strong>
+     (code ${top.stock_code}) arrive en tête avec
+     <strong>${money0(top.chiffre_affaires)}</strong>. Le port, les frais et les
+     bons cadeaux sont exclus de ce classement, mais restent dans le chiffre
+     d’affaires total. Le classement mesure le CA, pas la marge.</div>`;
+}
+
+/* ---------- Pays ---------- */
+{
+  const rows = D.pays.slice().reverse();
+  const pays = rows.map(r => r.country);
+  const ca = rows.map(r => r.chiffre_affaires);
+  const factures = rows.map(r => r.factures);
+  Plotly.newPlot("chart-pays", [{
+    type: "bar", orientation: "h", x: ca, y: pays,
+    marker: {color: "#d9a520"},
+    customdata: factures,
+    hovertemplate: "<b>%{y}</b><br>CA : %{x:,.0f} £<br>Factures : %{customdata:,.0f}<extra></extra>"
+  }], Object.assign({}, BASE_LAYOUT, {
+    margin: {l: 120, r: 24, t: 10, b: 46},
+    xaxis: Object.assign({}, AXIS, {tickformat: ",.0f"}),
+    yaxis: Object.assign({}, AXIS, {automargin: true}),
+    bargap: 0.28
+  }), CONFIG);
+
+  const top = D.pays[0];
+  const part = 100 * top.chiffre_affaires / I.chiffre_affaires_total;
+  document.getElementById("insight-pays").innerHTML =
+    `<span class="ico">🌍</span><div><strong>${top.country}</strong> concentre
+     <strong>${part.toLocaleString("fr-FR", {maximumFractionDigits: 1})} %</strong>
+     du chiffre d’affaires du top 10 pays, avec
+     <strong>${money0(top.chiffre_affaires)}</strong>. Cette part décrit cette
+     boutique, pas le marché mondial.</div>`;
+}
+
+/* ---------- Jours ---------- */
+{
+  const jours = D.jours.map(r => r.jour);
+  const ca = D.jours.map(r => r.chiffre_affaires);
+  const maxi = Math.max(...ca);
+  const couleurs = ca.map(v => v === maxi ? "#12a4a4" : "#8E7DBE");
+  Plotly.newPlot("chart-jours", [{
+    type: "bar", x: jours, y: ca, marker: {color: couleurs},
+    hovertemplate: "<b>%{x}</b><br>CA : %{y:,.0f} £<extra></extra>"
+  }], Object.assign({}, BASE_LAYOUT, {
+    xaxis: Object.assign({}, AXIS, {type: "category"}),
+    yaxis: Object.assign({}, AXIS, {tickformat: ",.0f"}),
+    bargap: 0.38
+  }), CONFIG);
+
+  const iMax = ca.indexOf(maxi);
+  const min = Math.min(...ca);
+  const tous = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+  const absents = tous.filter(j => !jours.includes(j));
+  const noteAbsents = absents.length
+    ? ` Aucune vente n’est enregistrée le ${absents.join(", ")} dans ce jeu de données.`
+    : "";
+  document.getElementById("insight-jours").innerHTML =
+    `<span class="ico">📅</span><div>Le <strong>${jours[iMax]}</strong> enregistre le
+     chiffre d’affaires le plus élevé (<strong>${money0(maxi)}</strong>), contre
+     <strong>${money0(min)}</strong> au plus bas.${noteAbsents} Comparez avec le
+     nombre de factures avant d’en déduire un effet du jour.</div>`;
+}
+
+/* ---------- Tableaux ---------- */
+{
+  const tb = document.querySelector("#table-mensuel tbody");
+  tb.innerHTML = D.mensuel.map(r =>
+    `<tr><td>${r.mois}</td><td class="num">${nf2.format(r.chiffre_affaires)}</td>
+     <td class="num">${nf.format(r.factures)}</td></tr>`).join("");
+
+  const tp = document.querySelector("#table-produits tbody");
+  tp.innerHTML = D.produits.map(r =>
+    `<tr><td title="${r.description}">${r.description}</td>
+     <td class="num">${r.stock_code}</td>
+     <td class="num">${nf2.format(r.chiffre_affaires)}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>

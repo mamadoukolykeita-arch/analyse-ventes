@@ -1,0 +1,11 @@
+# Dépendances du mini-projet (Python 3.11+ et Java 17/21 requis pour Spark 4).
+pandas>=2.2,<3
+pyspark>=4.0,<5
+matplotlib>=3.9,<4
+openpyxl>=3.1,<4
+requests>=2.32,<3
+plotly>=5.24,<7
+pyarrow>=18,<25
+
+# Outils de test.
+pytest>=8,<10
