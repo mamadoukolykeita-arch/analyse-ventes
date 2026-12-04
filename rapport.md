@@ -1,6 +1,6 @@
 # Rapport — Analyse des ventes en ligne
 
-> Résultats générés automatiquement le 04/12/2026 à 20:49 UTC
+> Résultats générés automatiquement le 04/12/2026 à 20:50 UTC
 > à partir du jeu de données public UCI Online Retail.
 
 ## Résumé
@@ -58,7 +58,7 @@ d’affaires reste calculable même lorsque l’identité du client n’est pas 
 
 ### 5.1 Évolution mensuelle
 
-![Chiffre d’affaires par mois](outputs/01_chiffre_affaires_mensuel.png)
+![Chiffre d’affaires par mois](docs/assets/01_chiffre_affaires_mensuel.png)
 
 Le mois au chiffre d’affaires le plus élevé est **2011-11** avec
 **1 503 866,78 GBP**. Le mois le plus faible est
@@ -68,7 +68,7 @@ rapprocher d’événements commerciaux ou de données plus récentes.
 
 ### 5.2 Produits
 
-![Top produits](outputs/02_top_produits.png)
+![Top produits](docs/assets/02_top_produits.png)
 
 Le produit en tête selon le chiffre d’affaires est
 **REGENCY CAKESTAND 3 TIER** (code 22423) avec
@@ -80,7 +80,7 @@ le chiffre d’affaires total facturé.
 
 ### 5.3 Pays
 
-![Ventes par pays](outputs/03_ventes_par_pays.png)
+![Ventes par pays](docs/assets/03_ventes_par_pays.png)
 
 Le pays au chiffre d’affaires le plus élevé est **United Kingdom** avec
 **9 001 744,09 GBP**. Cette observation décrit
@@ -88,7 +88,7 @@ les ventes de la boutique étudiée uniquement.
 
 ### 5.4 Jour de la semaine
 
-![Ventes par jour](outputs/04_ventes_par_jour.png)
+![Ventes par jour](docs/assets/04_ventes_par_jour.png)
 
 Le chiffre d’affaires le plus élevé apparaît le **Jeudi** avec
 **2 199 292,57 GBP**. Une analyse complémentaire
