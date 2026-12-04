@@ -22,5 +22,8 @@ test:
 serve:
 	$(PYTHON) -m http.server 8765 --directory docs
 
+presentation:
+	$(PYTHON) src/generer_presentation.py
+
 clean:
 	rm -rf outputs/*.csv outputs/*.json outputs/*.png .pytest_cache

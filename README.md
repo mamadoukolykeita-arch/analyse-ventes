@@ -39,6 +39,7 @@ Ces chiffres sont recalculés à chaque exécution et écrits dans
 - `outputs/ventes_mensuelles.csv`, `top_produits.csv`, `ventes_par_pays.csv`,
   `ventes_par_jour.csv` : tableaux agrégés.
 - Quatre graphiques PNG dans `outputs/`.
+- `outputs/presentation_analyse_ventes.pptx` : présentation orale de 12 slides.
 - `docs/` : tableau de bord statique autonome prêt pour GitHub Pages.
 
 ## Démarrage rapide
@@ -78,6 +79,7 @@ make install   # crée .venv et installe les dépendances
 make run       # lance le pipeline complet
 make test      # lance pytest
 make serve     # prévisualise docs/ sur http://localhost:8765
+make presentation  # régénère uniquement le PPTX
 ```
 
 Le Makefile détecte Java 17 via Homebrew, ou utilise `JAVA_HOME` s’il est déjà
@@ -104,12 +106,20 @@ Puis ouvrir <http://localhost:8765/>. Le site fonctionne aussi en ouvrant
 directement `docs/index.html` : les données sont embarquées et Plotly est copié
 en local.
 
+## Présentation orale
+
+`make presentation` génère `outputs/presentation_analyse_ventes.pptx` (12 slides)
+à partir des résultats réels : problématique, données, méthode, nettoyage,
+indicateurs, quatre graphiques, recommandations et limites. Le fichier est aussi
+copié dans `docs/assets/` et téléchargeable depuis le tableau de bord public.
+
 ## Structure du projet
 
 ```text
 Projet_analyse_ventes/
 ├── src/
 │   ├── analyse_ventes.py        # pipeline complet (collecte → dashboard)
+│   ├── generer_presentation.py  # présentation PPTX de 12 slides
 │   └── dashboard_template.html  # modèle du tableau de bord
 ├── tests/
 │   ├── test_nettoyage.py        # règles Pandas

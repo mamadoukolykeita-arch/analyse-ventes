@@ -702,6 +702,15 @@ def main() -> None:
     )
     remplir_rapport(stats, resultats)
     generer_dashboard(resultats)
+    try:
+        try:
+            from generer_presentation import generer_presentation
+        except ImportError:  # exécution via « python -m src.analyse_ventes »
+            from src.generer_presentation import generer_presentation
+        presentation = generer_presentation()
+        LOG.info("Présentation générée : %s", presentation)
+    except Exception as exc:  # pragma: no cover - dépend de l'installation
+        LOG.warning("Présentation non générée : %s", exc)
     LOG.info("Terminé. Consultez outputs/, rapport.md et docs/index.html.")
 
 
