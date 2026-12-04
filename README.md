@@ -71,6 +71,18 @@ Au premier lancement, Internet est nécessaire pour télécharger l’archive UC
 (environ 23 Mo). L’exécution complète prend quelques minutes : lecture du fichier
 Excel, nettoyage Pandas, agrégations Spark, graphiques et rapport.
 
+### Raccourcis (Makefile)
+
+```bash
+make install   # crée .venv et installe les dépendances
+make run       # lance le pipeline complet
+make test      # lance pytest
+make serve     # prévisualise docs/ sur http://localhost:8765
+```
+
+Le Makefile détecte Java 17 via Homebrew, ou utilise `JAVA_HOME` s’il est déjà
+défini.
+
 ### Lancer les tests
 
 ```bash
@@ -110,6 +122,8 @@ Projet_analyse_ventes/
 ├── guide_oral.md
 ├── notebook_vscode.ipynb
 ├── requirements.txt
+├── Makefile
+├── LICENSE
 └── pytest.ini
 ```
 
@@ -166,3 +180,5 @@ en ligne. Les annulations et retours ne sont pas étudiés dans cette version.
 Chen, D. (2015). *Online Retail* [jeu de données]. UCI Machine Learning
 Repository. DOI : [10.24432/C5BW33](https://doi.org/10.24432/C5BW33).
 Licence CC BY 4.0 indiquée par UCI.
+
+Le code de ce projet est distribué sous licence MIT (voir [`LICENSE`](LICENSE)).
