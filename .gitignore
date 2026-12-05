@@ -1,8 +1,19 @@
 .venv/
 __pycache__/
+.pytest_cache/
+.DS_Store
+*.log
+
+# Données brutes simulées : régénérables et volumineuses (non versionnées).
+# L’extrait d’exemple est versionné pour l’import rapide.
 data/*
 !data/.gitkeep
-!data/test_ventes.csv
+!data/exemple_ventes.csv
+
+# Sorties détaillées régénérables (graphiques, tableaux, PPTX).
 outputs/*.png
 outputs/*.csv
 outputs/*.json
+outputs/*.pptx
+
+# Le site publié (docs/) et ses ressources PWA sont versionnés.

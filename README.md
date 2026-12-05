@@ -1,96 +1,295 @@
-# Mini-projet Big Data — Analyse des ventes en ligne
+# Analyse des ventes au Mali — Mini-projet Big Data
 
-Ce dossier contient le code, le cahier des charges et un modèle de rapport. Le programme peut télécharger les données UCI ou lire un CSV/XLSX personnel, les examiner et les nettoyer avec Pandas, puis réaliser les agrégations avec PySpark et produire quatre graphiques.
+**Application publique :** <https://mamadoukolykeita-arch.github.io/analyse-ventes/>
 
-## Sujet
+> ⚠️ **Données entièrement simulées à des fins pédagogiques.** L’entreprise
+> « Sahel Distribution » est fictive. Les transactions, clients et montants
+> sont générés par un programme reproductible et ne représentent **aucune**
+> activité commerciale réelle au Mali.
 
-**Problématique :** comment les ventes de cette boutique en ligne évoluent-elles selon le temps, le produit, le pays et le jour de la semaine ?
+Ce projet analyse les ventes d’un distributeur malien fictif avec **Pandas**,
+**PySpark** et **Matplotlib**, puis publie une **application web installable
+(PWA)** accessible à tous. L’application est **dynamique** : elle permet
+d’importer ses propres fichiers CSV, TSV ou Excel et de recalculer immédiatement
+les indicateurs et les graphiques dans le navigateur, sans envoyer les données à
+un serveur. Elle fonctionne aussi **hors ligne** après la première visite.
 
-Le jeu UCI Online Retail décrit 541 909 lignes de transactions d’une boutique britannique, du 1er décembre 2010 au 9 décembre 2011. Une ligne représente un article inscrit sur une facture. Les montants sont en livres sterling (GBP). Source et citation : [UCI Machine Learning Repository — Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail), Chen (2015), DOI 10.24432/C5BW33. La licence indiquée par UCI est CC BY 4.0.
+Tous les montants sont exprimés en **francs CFA (FCFA)**.
 
-## Ce que le programme génère
+## En bref
 
-- `data/Online Retail.xlsx` et `data/online_retail.zip` : données originales téléchargées depuis UCI.
-- `outputs/ventes_nettoyees.csv` : table nettoyée utilisée par Spark.
-- `outputs/bilan_nettoyage.json` : nombre de lignes, valeurs manquantes et doublons avant/après nettoyage.
-- `outputs/indicateurs.json` : indicateurs généraux calculés par Spark.
-- `outputs/ventes_mensuelles.csv`, `top_produits.csv`, `ventes_par_pays.csv`, `ventes_par_jour.csv` : tableaux d’agrégats.
-- Quatre fichiers PNG : chiffre d’affaires mensuel, produits, pays et jour de la semaine.
-- `data/test_ventes.csv` : petit exemple fictif pour essayer l’import d’un fichier personnel.
+| Élément | Valeur |
+|---|---:|
+| Entreprise simulée | Sahel Distribution (fictive) |
+| Période | janvier 2023 → décembre 2024 |
+| Lignes brutes simulées | 155 264 |
+| Lignes analysées après nettoyage | 151 379 |
+| Chiffre d’affaires retenu | 2 216 636 300 FCFA |
+| Régions du Mali représentées | 10 |
+| Villes représentées | 15 |
+| Produits distincts | 35 |
+| Factures distinctes | 52 265 |
 
-## Lancer dans VS Code
+## Problématique
 
-### 1. Préparer l’environnement
+**Comment les ventes d’un distributeur malien évoluent-elles dans le temps et
+comment se répartissent-elles entre les produits, les régions, les villes et les
+jours de la semaine ?**
 
-Ouvre le dossier `projet_analyse_ventes` dans VS Code. Il faut Python 3.10 ou 3.11 et Java 17. Vérifie que Java est accessible dans le terminal de VS Code avec `java -version`.
+Quatre questions guident l’analyse :
 
-Dans le terminal intégré, crée l’environnement Python :
+1. Comment le chiffre d’affaires évolue-t-il d’un mois à l’autre ?
+2. Quels produits locaux génèrent le chiffre d’affaires le plus élevé ?
+3. Quelles régions et quelles villes du Mali contribuent le plus ?
+4. Quels jours de la semaine concentrent les ventes ?
 
-```bash
-python -m venv .venv
+## Les données
+
+Le jeu est généré par `src/generer_donnees_mali.py` avec une **graine fixe**
+(`20241231`) : le fichier produit est identique à chaque exécution.
+
+- **155 264 lignes brutes**, une ligne = un article facturé.
+- **10 régions** : Bamako, Koulikoro, Sikasso, Ségou, Mopti, Kayes, Gao,
+  Tombouctou, Kidal, Ménaka.
+- **15 villes** : Bamako, Kati, Koulikoro, Sikasso, Koutiala, Ségou, San, Mopti,
+  Sévaré, Kayes, Kita, Gao, Tombouctou, Kidal, Ménaka.
+- **35 produits maliens ou courants au Mali** : riz, mil, sorgho, maïs, haricot
+  niébé, huile d’arachide, savon, thé vert, sucre, bazin, bogolan, boubou,
+  téléphone, kit solaire, marmite, panier tressé, etc.
+- **Deux lignes de service** : livraison (`LIV001`) et frais de dossier
+  (`FRA001`). Elles comptent dans le chiffre d’affaires total, mais sont
+  exclues du classement des produits.
+- **Saisonnalité simulée** : Ramadan, Tabaski, Mawlid, fêtes de fin d’année,
+  saison des pluies, vendredi plus calme et samedi jour de marché.
+- **Défauts volontaires** pour la phase de nettoyage : avoirs (`AV`),
+  annulations (`C`), quantités ou prix nuls, descriptions manquantes, régions
+  manquantes et doublons exacts.
+
+## Application publique (PWA)
+
+L’application est publiée par **GitHub Pages** à l’adresse :
+
+**<https://mamadoukolykeita-arch.github.io/analyse-ventes/>**
+
+Elle permet de :
+
+- consulter les indicateurs et les cinq graphiques de l’analyse simulée ;
+- **importer un fichier CSV, TSV, XLS ou XLSX** et recalculer les résultats
+  localement dans le navigateur ;
+- filtrer les indicateurs et télécharger les tableaux en CSV ;
+- **installer l’application** sur ordinateur ou mobile (menu du navigateur →
+  « Installer ») ;
+- l’utiliser **hors ligne** après une première visite ;
+- télécharger un **exemple de fichier**, une **version HTML autonome** et un
+  **pack ZIP** complet.
+
+Aucune donnée importée n’est envoyée à un serveur : tout le calcul se fait dans
+le navigateur.
+
+## Structure du projet
+
+```text
+Projet_analyse_ventes/
+├── data/
+│   ├── ventes_mali_simulees.csv        # jeu brut simulé (généré)
+│   ├── ventes_mali_simulees_meta.json  # métadonnées du générateur
+│   └── exemple_ventes.csv              # extrait pour essai rapide
+├── docs/                               # site publié par GitHub Pages
+│   ├── index.html                      # application PWA
+│   ├── manifest.webmanifest
+│   ├── sw.js                           # service worker hors ligne
+│   ├── data/dashboard.json
+│   └── assets/                         # graphiques, CSV, PPTX, bibliothèques
+├── outputs/                            # résultats du dernier lancement
+│   ├── ventes_nettoyees.csv
+│   ├── bilan_nettoyage.json
+│   ├── indicateurs.json
+│   ├── ventes_mensuelles.csv
+│   ├── top_produits.csv
+│   ├── ventes_par_region.csv
+│   ├── ventes_par_ville.csv
+│   ├── ventes_par_jour.csv
+│   ├── 01_chiffre_affaires_mensuel.png
+│   ├── 02_top_produits.png
+│   ├── 03_ventes_par_region.png
+│   ├── 04_ventes_par_jour.png
+│   ├── 05_ventes_par_ville.png
+│   └── presentation_analyse_ventes.pptx
+├── src/
+│   ├── analyse_ventes.py               # pipeline principal
+│   ├── generer_donnees_mali.py         # générateur du jeu simulé
+│   ├── dashboard_template.html         # interface PWA
+│   ├── generer_presentation.py         # présentation PPTX
+│   ├── generer_icones.py               # icônes PWA
+│   ├── manifest.webmanifest
+│   ├── sw.js
+│   └── vendor/                         # Plotly, PapaParse, SheetJS
+├── tests/                              # tests de nettoyage et d’agrégation
+├── rapport.md                          # rapport de résultats
+├── cahier_des_charges.md
+├── guide_oral.md
+├── notebook_vscode.ipynb
+├── Makefile
+└── requirements.txt
 ```
 
-Active-le :
+## Lancer le projet
+
+### Prérequis
+
+- Python 3.11 ou plus récent (testé avec Python 3.13) ;
+- Java 17 ou 21 pour PySpark ;
+- macOS, Linux ou Windows.
+
+Sous macOS avec Homebrew :
 
 ```bash
-# macOS / Linux
+brew install openjdk@17
+```
+
+### Installation et exécution
+
+```bash
+cd ~/Desktop/Projet_analyse_ventes
+
+make install   # crée .venv et installe requirements.txt
+make run       # génère les données, nettoie, agrège, crée le site et le PPTX
+make test      # lance les tests pytest
+make serve     # sert docs/ sur http://localhost:8765
+```
+
+Équivalent sans `make` :
+
+```bash
+python3 -m venv .venv
 source .venv/bin/activate
-
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-```
-
-Installe les bibliothèques :
-
-```bash
-python -m pip install --upgrade pip
 pip install -r requirements.txt
-```
 
-Dans VS Code, choisis l’interpréteur situé dans `.venv`, puis lance `src/analyse_ventes.py` avec le bouton Run ou cette commande :
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+export PATH="$JAVA_HOME/bin:$PATH"
 
-```bash
 python src/analyse_ventes.py
 ```
 
-Sans option, le programme télécharge et analyse le fichier UCI. Pour analyser ton propre fichier, place un CSV ou un classeur XLSX dans le dossier `data/`, puis passe son chemin avec `--input` :
+### Options utiles
 
 ```bash
-python src/analyse_ventes.py --input data/test_ventes.csv
+# Analyser un fichier fourni par l’utilisateur
+python src/analyse_ventes.py --fichier mon_export.csv
+python src/analyse_ventes.py --fichier mon_export.xlsx
+
+# Essai rapide avec l’extrait data/exemple_ventes.csv
+python src/analyse_ventes.py --demo
+
+# Régénérer le jeu simulé complet
+python src/analyse_ventes.py --force-donnees
+
+# Ne pas régénérer la présentation PPTX
+python src/analyse_ventes.py --sans-presentation
 ```
 
-Tu peux aussi passer un chemin complet, par exemple `--input "/chemin/vers/mes_ventes.xlsx"`. Les colonnes obligatoires sont le numéro de facture, le code produit, la quantité, la date, le prix unitaire et le pays. Le programme reconnaît notamment `InvoiceNo`/`invoice_no`/`numero_de_facture`, `StockCode`/`code_produit`, `Quantity`/`quantite`, `InvoiceDate`/`date_facture`, `UnitPrice`/`prix_unitaire`, `Country`/`pays`. La description du produit et l’identifiant client sont facultatifs. Pour les CSV, utilise des nombres avec un point décimal, comme `5.00`.
+Les fichiers acceptés doivent contenir au minimum : facture, code produit,
+date, quantité, prix unitaire et région. Les en-têtes français et anglais sont
+reconnus (`facture`/`invoice`, `prix_unitaire`/`unit_price`, etc.). Une
+description manquante devient « Description inconnue ».
 
-Le fichier `data/test_ventes.csv` contient uniquement des valeurs fictives. Avec les règles de nettoyage du programme, il doit rester 5 lignes de vente et le chiffre d’affaires correspondant doit être de 37 GBP. C’est un contrôle rapide de l’import ; utilise ton propre fichier ou le jeu UCI pour ton analyse finale.
+## Règles de nettoyage
 
-Dans les deux modes, le fichier nettoyé, les indicateurs et les graphiques sont créés dans `outputs/`. Au premier lancement sans `--input`, Internet est nécessaire pour récupérer le fichier UCI. Si macOS affiche une erreur Java, installe un JDK 17 puis redémarre VS Code.
+Le pipeline applique des règles explicites et mesurées :
 
-## Utiliser le notebook dans VS Code
+- suppression des lignes sans facture, produit, date, quantité, prix, ville ou
+  région ;
+- remplacement des descriptions manquantes par « Description inconnue » ;
+- suppression des **doublons exacts** ;
+- exclusion des **avoirs** (factures préfixées `AV`) et des **annulations**
+  (préfixe `C`) ;
+- exclusion des lignes à **quantité ≤ 0** ou **prix ≤ 0** ;
+- calcul de `line_total = quantité × prix unitaire` ;
+- conservation des clients inconnus : le chiffre d’affaires reste calculable.
 
-Le fichier `notebook_vscode.ipynb` est facultatif : il permet de suivre les étapes dans un notebook Jupyter ouvert directement dans VS Code. Installe l’extension Jupyter dans VS Code, ouvre le notebook, sélectionne l’interpréteur `.venv`, puis exécute les cellules dans l’ordre. Le script `src/analyse_ventes.py` reste le lancement principal.
+Bilan du dernier lancement :
 
-## Comment lire le code
+| Mesure | Résultat |
+|---|---:|
+| Lignes au départ | 155 264 |
+| Cellules manquantes au départ | 28 774 |
+| Doublons exacts détectés | 618 |
+| Lignes supprimées pour valeurs manquantes | 232 |
+| Doublons exacts supprimés | 617 |
+| Avoirs / annulations exclus | 2 275 |
+| Quantités ou prix non positifs exclus | 761 |
+| Lignes après nettoyage | 151 379 |
+| Taux de conservation | 97,5 % |
 
-1. `telecharger_donnees()` récupère l’archive et en extrait le classeur.
-2. `preparer_donnees()` utilise Pandas pour observer les manquants et doublons, convertir les types, retirer les lignes impropres à une analyse des ventes et calculer `line_total = quantity × unit_price`.
-3. `analyser_avec_spark()` ouvre une session Spark locale, lit le CSV nettoyé et calcule les indicateurs et regroupements distribués.
-4. `creer_graphiques()` transforme les petits tableaux agrégés en graphiques Matplotlib.
-5. `main()` orchestre ces étapes dans l’ordre.
+## Méthodologie
 
-## Règles de préparation
+1. **Génération** d’un CSV simulé reproductible (graine fixe).
+2. **Nettoyage Pandas** : types, dates, manquants, doublons, avoirs,
+   annulations, lignes non positives, montant de ligne.
+3. **Agrégation PySpark** en mode local : totaux, chiffre d’affaires mensuel,
+   top produits, régions, villes et jours de la semaine.
+4. **Visualisation** : cinq graphiques Matplotlib et graphiques interactifs
+   Plotly dans l’application.
+5. **Publication** : application PWA statique sur GitHub Pages, installable et
+   utilisable hors ligne.
 
-- Les lignes sans numéro de facture, code produit, date, quantité, prix ou pays sont retirées.
-- Les descriptions absentes sont remplacées par « Description inconnue ».
-- Les doublons de ligne strictement identiques sont retirés.
-- Les factures dont le numéro commence par `C`, les quantités négatives ou nulles et les prix nuls ou négatifs sont exclus des ventes positives.
-- Les identifiants clients manquants sont gardés : ils n’empêchent pas de calculer les ventes.
+Le classement des produits exclut les codes de service `LIV001` et `FRA001`.
+Le chiffre d’affaires total, lui, les inclut.
 
-Ces règles sont des choix d’analyse à expliquer. Les annulations et retours ne sont pas étudiés dans cette première version.
+## Résultats principaux
 
-## Pour présenter le projet
+| Indicateur | Valeur |
+|---|---:|
+| Chiffre d’affaires total | 2 216 636 300 FCFA |
+| Factures distinctes | 52 265 |
+| Clients identifiés | 3 672 |
+| Quantités vendues | 668 364 |
+| Montant moyen d’une ligne | 14 643 FCFA |
+| Régions avec des ventes | 10 |
+| Villes avec des ventes | 15 |
+| Mois le plus élevé | décembre 2024 — 113 434 700 FCFA |
+| Mois le plus faible | février 2023 — 69 295 750 FCFA |
+| Premier produit | Smartphone Android (P1026) — 154 530 000 FCFA |
+| Première région | Bamako — 649 858 950 FCFA |
+| Première ville | Bamako — 649 858 950 FCFA |
+| Meilleur jour | samedi — 389 652 950 FCFA |
 
-Ne récite pas les résultats sans les comprendre. Après exécution, ouvre `outputs/indicateurs.json` et les quatre images. Pour chaque graphique, explique : la question posée, les axes, ce qui ressort, et une limite. Utilise `rapport.md` pour écrire les conclusions à partir des chiffres effectivement produits sur ton ordinateur.
+Ces montants décrivent **uniquement le jeu simulé**. Les variations mensuelles
+suivent les hypothèses de saisonnalité du générateur ; elles ne constituent pas
+une observation du marché malien.
+
+## Publication sur GitHub Pages
+
+Le dossier `docs/` est la source du site. Après une modification :
+
+```bash
+git add -A
+git commit -m "Mise à jour de l’analyse des ventes au Mali"
+git push origin main
+```
+
+Dans GitHub : **Settings → Pages → Source : Deploy from a branch → main /docs**.
+Le site est ensuite disponible à l’adresse publique indiquée en haut de ce
+fichier. Le lien reste actif tant que le dépôt et GitHub Pages existent.
 
 ## Limites
 
-Le jeu décrit une seule entreprise et une période historique courte. Le chiffre d’affaires calculé n’est pas le bénéfice : les coûts ne sont pas fournis. Une valeur élevée peut venir du nombre d’articles, du prix, ou des deux. Les résultats ne permettent pas de conclure sur l’ensemble du commerce en ligne.
+- Les données sont **entièrement simulées** : elles ne décrivent aucune
+  entreprise réelle au Mali.
+- Le chiffre d’affaires n’est **pas le bénéfice** : les coûts ne sont pas
+  fournis.
+- La saisonnalité suit les hypothèses du générateur, pas une étude de marché.
+- Une corrélation observée ne prouve pas une **cause**.
+- Le classement des produits mesure le chiffre d’affaires, pas la marge ni la
+  satisfaction client.
+
+## Reproductibilité et licence
+
+```bash
+python src/generer_donnees_mali.py
+```
+
+La graine `20241231` garantit un fichier identique à chaque exécution. Le projet
+est publié sous licence **MIT** (voir `LICENSE`). La démarche pédagogique
+s’inspire d’un exercice classique d’analyse de ventes, mais **aucune donnée
+britannique ou issue d’UCI n’est utilisée** dans ce projet.
