@@ -84,6 +84,7 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
     padding:16px;box-shadow:var(--shadow)}
   .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid-2.une-colonne{grid-template-columns:1fr}
   @media(max-width:860px){.grid-2{grid-template-columns:1fr}}
   .chart{width:100%;height:380px}
   .chart.tall{height:430px}
@@ -263,7 +264,7 @@
           aria-label="Graphique des dix produits au chiffre d’affaires le plus élevé"></div>
         <div class="insight" id="insight-produits"></div>
       </div>
-      <div class="card">
+      <div class="card" id="card-regions">
         <div id="chart-regions" class="chart tall" role="img"
           aria-label="Graphique des régions du Mali au chiffre d’affaires le plus élevé"></div>
         <div class="insight" id="insight-regions"></div>
@@ -271,7 +272,7 @@
     </div>
   </section>
 
-  <section>
+  <section id="section-villes">
     <div class="section-head">
       <div>
         <h2>Marchés locaux : les villes du Mali</h2>
@@ -330,7 +331,7 @@
           </div>
         </details>
       </div>
-      <div class="card">
+      <div class="card" id="card-table-zones">
         <details>
           <summary id="titre-table-zones">Top 10 régions</summary>
           <div class="table-wrap">
@@ -341,7 +342,7 @@
           </div>
         </details>
       </div>
-      <div class="card">
+      <div class="card" id="card-table-villes">
         <details>
           <summary>Top 10 villes du Mali</summary>
           <div class="table-wrap">
@@ -412,13 +413,18 @@
             agrégations distribuées sur le CSV propre.</li>
           <li><strong>Matplotlib</strong> : graphiques PNG ; <strong>Plotly</strong> :
             version interactive de cette application.</li>
-          <li><strong>Nettoyage</strong> : avoirs (factures commençant par AV), annulations
-            (préfixe C), quantités ≤ 0 et prix ≤ 0 exclus ; clients inconnus conservés.</li>
+          <li><strong>Nettoyage</strong> : quantités ≤ 0, prix ≤ 0 et dates invalides exclus ;
+            doublons exacts supprimés ; clients inconnus conservés. Le pipeline du jeu simulé
+            écarte en plus les avoirs (préfixe AV) et annulations (préfixe C). L’import
+            navigateur ne se fie pas au préfixe C/AV, afin de ne pas supprimer une facture
+            réelle commençant par ces lettres.</li>
           <li><strong>Classement produits</strong> : les lignes de service (livraison,
             frais de dossier) restent dans le chiffre d’affaires total, mais sont exclues
             du top produits.</li>
           <li><strong>Import dynamique</strong> : le fichier est analysé localement
-            dans le navigateur avec les mêmes règles ; aucune donnée n’est envoyée.</li>
+            dans le navigateur avec des règles équivalentes ; aucune donnée n’est envoyée.
+            Si le prix unitaire manque, il est déduit du montant de ligne (et inversement
+            pour la quantité).</li>
         </ul>
       </div>
       <div class="card">
@@ -508,6 +514,8 @@ const moneyCompact = v => {
 const entier = v => nf.format(Math.round(nombre(v)));
 const pourcent = v => nf1.format(nombre(v)) + " %";
 const enMillions = v => nombre(v) / 1e6;
+const pluriel = (n, singulier, plurielMot) =>
+  entier(n) + " " + (Math.abs(nombre(n)) > 1 ? plurielMot : singulier);
 
 function esc(v) {
   return String(v == null ? "" : v)
@@ -562,14 +570,18 @@ function kpiCard(label, value, hint, cls) {
 }
 
 function rendreKpis(I) {
+  const libelleZones = ((etat.data && etat.data.geo_label) || "Régions")
+    .replace(/\s+du\s+Mali$/i, "");
   document.getElementById("kpis").innerHTML = [
     kpiCard("Chiffre d’affaires", moneyCompact(I.chiffre_affaires_total),
       "Ventes positives retenues", "highlight"),
     kpiCard("Factures", entier(I.nombre_factures), "Factures distinctes"),
     kpiCard("Clients identifiés", entier(I.nombre_clients_identifies),
       "Hors clients sans identifiant", "gold"),
-    kpiCard("Régions", entier(I.regions_avec_ventes), "Régions du Mali avec des ventes"),
-    ...(I.villes_avec_ventes != null
+    ...(I.regions_avec_ventes > 0
+      ? [kpiCard(libelleZones, entier(I.regions_avec_ventes),
+          libelleZones + " avec des ventes")] : []),
+    ...(I.villes_avec_ventes > 0
       ? [kpiCard("Villes", entier(I.villes_avec_ventes), "Villes avec des ventes")] : []),
     kpiCard("Lignes analysées", entier(I.lignes_analysees),
       "Après nettoyage des transactions"),
@@ -614,26 +626,39 @@ function rendreEntete(data, meta) {
   const footer = document.getElementById("footer-date");
   if (footer) footer.textContent = data.genere_le;
 
+  const aZones = Array.isArray(data.regions) && data.regions.length > 0;
   const libelleZones = data.geo_label || "Zones géographiques";
+  const libelleZonesCourt = libelleZones.replace(/\s+du\s+Mali$/i, "");
   const titreZones = document.getElementById("titre-zones");
-  if (titreZones) titreZones.textContent = "Produits et " + libelleZones.toLowerCase();
+  if (titreZones) titreZones.textContent =
+    aZones ? "Produits et " + libelleZonesCourt.toLowerCase() : "Produits";
   const sousTitre = document.getElementById("sous-titre-zones");
-  if (sousTitre) sousTitre.textContent =
-    "Les dix premiers produits et les principales zones (" + libelleZones.toLowerCase() +
-    ") par chiffre d’affaires.";
+  if (sousTitre) sousTitre.textContent = aZones
+    ? "Les dix premiers produits et les principales zones (" + libelleZonesCourt.toLowerCase() +
+      ") par chiffre d’affaires."
+    : "Les dix premiers produits par chiffre d’affaires.";
   const titreTable = document.getElementById("titre-table-zones");
-  if (titreTable) titreTable.textContent = "Top 10 " + libelleZones.toLowerCase();
+  if (titreTable) titreTable.textContent = "Top 10 " + libelleZonesCourt.toLowerCase();
   const thZone = document.getElementById("th-zone");
   if (thZone) thZone.textContent = libelleZones;
+  const chartZones = document.getElementById("chart-regions");
+  if (chartZones) {
+    chartZones.setAttribute("aria-label",
+      "Graphique des " + libelleZonesCourt.toLowerCase() + " au chiffre d’affaires le plus élevé");
+  }
 
   const infos = document.getElementById("dataset-info");
   if (infos) {
     infos.hidden = false;
     const lues = meta.lignesInitiales != null ? entier(meta.lignesInitiales) : "—";
+    let precisions = "";
+    if (I.prix_deduit) precisions += "Prix unitaire déduit du montant de ligne. ";
+    if (I.quantite_deduite) precisions += "Quantité déduite du montant et du prix. ";
     infos.innerHTML =
       `<span><strong>Source :</strong> ${esc(meta.source)}</span>` +
       `<span><strong>Lignes :</strong> ${lues} lues → ${entier(I.lignes_analysees)} analysées</span>` +
       `<span><strong>Période :</strong> ${moisLisible(I.premier_mois)} → ${moisLisible(I.dernier_mois)}</span>` +
+      (precisions ? `<span><strong>Précision :</strong> ${esc(precisions.trim())}</span>` : "") +
       `<span class="privacy">🔒 Analyse locale, aucune donnée envoyée.</span>`;
   }
   majBanniere(meta);
@@ -725,7 +750,7 @@ function rendreRegions(data) {
   const rows = data.regions || [];
   const el = document.getElementById("chart-regions");
   const insight = document.getElementById("insight-regions");
-  const libelle = data.geo_label || "Zones";
+  const libelle = (data.geo_label || "Zones").replace(/\s+du\s+Mali$/i, "");
   if (!rows.length) {
     Plotly.purge(el);
     insight.innerHTML = `<span class="ico">🌍</span><div>Aucune zone à afficher.</div>`;
@@ -873,6 +898,21 @@ function rendreTout(data, meta) {
   rendreVilles(data);
   rendreJours(data);
   rendreTableaux(data);
+  const aZones = Array.isArray(data.regions) && data.regions.length > 0;
+  const aVilles = Array.isArray(data.villes) && data.villes.length > 0;
+  const carteZones = document.getElementById("card-regions");
+  if (carteZones) {
+    carteZones.hidden = !aZones;
+    if (carteZones.parentElement) {
+      carteZones.parentElement.classList.toggle("une-colonne", !aZones);
+    }
+  }
+  const sectionVilles = document.getElementById("section-villes");
+  if (sectionVilles) sectionVilles.hidden = !aVilles;
+  const carteTableVilles = document.getElementById("card-table-villes");
+  if (carteTableVilles) carteTableVilles.hidden = !aVilles;
+  const carteTableZones = document.getElementById("card-table-zones");
+  if (carteTableZones) carteTableZones.hidden = !aZones;
   const btnDemo = document.getElementById("btn-demo");
   if (btnDemo) btnDemo.hidden = etat.demo;
 }
@@ -901,7 +941,8 @@ const ALIAS = {
   region: ["region", "région", "regions", "régions", "province", "etat", "state"],
   country: ["country", "pays", "nation"],
   lineTotal: ["linetotal", "line_total", "montant", "total", "total_ligne",
-              "montantligne", "montanttotal"]
+              "montantligne", "montanttotal", "montantht", "montantttc",
+              "totalttc", "chiffreaffaires", "ca"]
 };
 
 const CODES_SERVICE = new Set(["LIV001", "FRA001"]);
@@ -967,19 +1008,38 @@ function lireCsv(file) {
       reject(new Error("Le lecteur CSV n’est pas disponible. Utilisez la version hors ligne complète."));
       return;
     }
-    Papa.parse(file, {
-      header: true,
-      skipEmptyLines: "greedy",
-      dynamicTyping: false,
-      complete: resultat => {
-        if (resultat.errors && resultat.errors.length && !resultat.data.length) {
-          reject(new Error("Lecture CSV impossible : " + resultat.errors[0].message));
+    const lecteur = new FileReader();
+    lecteur.onerror = () => reject(new Error("Lecture du fichier impossible."));
+    lecteur.onload = () => {
+      const tampon = lecteur.result;
+      let texte;
+      try {
+        // UTF-8 strict : les exports Excel francophones sont souvent en
+        // Windows-1252, on bascule alors sur cet encodage.
+        texte = new TextDecoder("utf-8", {fatal: true}).decode(tampon);
+      } catch (e) {
+        try {
+          texte = new TextDecoder("windows-1252").decode(tampon);
+        } catch (e2) {
+          reject(new Error("Encodage du fichier non reconnu. Enregistrez-le en UTF-8."));
           return;
         }
-        resolve(resultat.data);
-      },
-      error: err => reject(new Error("Lecture CSV impossible : " + (err.message || err)))
-    });
+      }
+      Papa.parse(texte, {
+        header: true,
+        skipEmptyLines: "greedy",
+        dynamicTyping: false,
+        complete: resultat => {
+          if (resultat.errors && resultat.errors.length && !resultat.data.length) {
+            reject(new Error("Lecture CSV impossible : " + resultat.errors[0].message));
+            return;
+          }
+          resolve(resultat.data);
+        },
+        error: err => reject(new Error("Lecture CSV impossible : " + (err.message || err)))
+      });
+    };
+    lecteur.readAsArrayBuffer(file);
   });
 }
 
@@ -997,19 +1057,68 @@ async function lireExcel(file) {
 function convertirNombre(v) {
   if (typeof v === "number") return Number.isFinite(v) ? v : NaN;
   if (v == null) return NaN;
-  let s = String(v).trim().replace(/\s|\u00a0/g, "").replace(/[£$€]/g, "");
-  if (s === "") return NaN;
-  if (s.indexOf(",") !== -1 && s.indexOf(".") !== -1) {
-    s = s.replace(/\./g, "").replace(",", ".");
-  } else if (s.indexOf(",") !== -1) {
-    s = s.replace(",", ".");
+  let s = String(v).trim();
+  if (!s) return NaN;
+
+  // Montants comptables entre parenthèses : (1 500) signifie -1 500.
+  let negatif = false;
+  if (/^\(.*\)$/.test(s)) {
+    negatif = true;
+    s = s.slice(1, -1);
   }
+  if (/-\s*$/.test(s)) negatif = true;
+
+  // On conserve les chiffres et les séparateurs, et on ignore le reste
+  // (FCFA, XOF, €, espaces insécables, apostrophes, symboles…).
+  s = s.replace(/[^\d.,+-]/g, "");
+  if (!s || !/\d/.test(s)) return NaN;
+  if (s.charAt(0) === "-") { negatif = true; s = s.slice(1); }
+  else if (s.charAt(0) === "+") s = s.slice(1);
+  s = s.replace(/[-+]/g, "");
+  if (!s) return NaN;
+
+  const dernierPoint = s.lastIndexOf(".");
+  const derniereVirgule = s.lastIndexOf(",");
+  if (dernierPoint !== -1 && derniereVirgule !== -1) {
+    // Les deux séparateurs sont présents : le dernier est la décimale.
+    const decimal = dernierPoint > derniereVirgule ? "." : ",";
+    const milliers = decimal === "." ? "," : ".";
+    s = s.split(milliers).join("");
+    if (decimal === ",") s = s.replace(",", ".");
+  } else if (derniereVirgule !== -1) {
+    // Virgule seule : décimale française, sauf groupes de milliers répétés.
+    if (/^\d{1,3}(,\d{3}){2,}$/.test(s)) s = s.split(",").join("");
+    else s = s.replace(",", ".");
+  } else if (dernierPoint !== -1) {
+    // Point seul : « 3.500 », « 1.234.567 » ou « 1.5 ».
+    if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.split(".").join("");
+  }
+
   const n = Number(s);
-  return Number.isFinite(n) ? n : NaN;
+  if (!Number.isFinite(n)) return NaN;
+  return negatif ? -n : n;
 }
 
 function convertirDate(v) {
-  if (v instanceof Date) return isNaN(v.getTime()) ? null : v;
+  function dateUtc(annee, mois, jour, heures, minutes, secondes) {
+    const a = +annee, m = +mois, j = +jour;
+    const h = +(heures || 0), mi = +(minutes || 0), se = +(secondes || 0);
+    if (!Number.isFinite(a) || !Number.isFinite(m) || !Number.isFinite(j)) return null;
+    if (m < 1 || m > 12 || j < 1 || j > 31) return null;
+    if (h < 0 || h > 23 || mi < 0 || mi > 59 || se < 0 || se > 59) return null;
+    const d = new Date(Date.UTC(a, m - 1, j, h, mi, se));
+    // Évite que JavaScript transforme le 31/02 en 02/03.
+    if (d.getUTCFullYear() !== a || d.getUTCMonth() !== m - 1 || d.getUTCDate() !== j) {
+      return null;
+    }
+    return d;
+  }
+
+  if (v instanceof Date) {
+    if (isNaN(v.getTime())) return null;
+    return dateUtc(v.getFullYear(), v.getMonth() + 1, v.getDate(),
+                   v.getHours(), v.getMinutes(), v.getSeconds());
+  }
   if (typeof v === "number" && Number.isFinite(v)) {
     // Numéro de série Excel (base 1899-12-30).
     const ms = Date.UTC(1899, 11, 30) + Math.round(v * 86400000);
@@ -1017,26 +1126,31 @@ function convertirDate(v) {
     return isNaN(d.getTime()) ? null : d;
   }
   if (v == null) return null;
-  let s = String(v).trim();
+  const s = String(v).trim();
   if (!s) return null;
 
   let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (m) return dateUtc(m[1], m[2], m[3], m[4], m[5], m[6]);
+
+  m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
   if (m) {
-    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
+    const a = +m[1], b = +m[2];
+    let jour, mois;
+    if (a > 12) { jour = a; mois = b; }        // 31/01/2024
+    else if (b > 12) { jour = b; mois = a; }   // 01/31/2024 (format américain)
+    else { jour = a; mois = b; }               // 05/12/2024 = 5 décembre (format français)
+    return dateUtc(m[3], mois, jour, m[4], m[5], m[6]);
   }
-  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
-  if (m) {
-    let a = +m[1], b = +m[2];
-    let jour = a, mois = b;
-    // Format jour/mois/année si le premier nombre dépasse 12.
-    if (a > 12 && b <= 12) { jour = a; mois = b; }
-    else { jour = b; mois = a; }
-    return new Date(Date.UTC(+m[3], mois - 1, jour, +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
-  }
+
   m = s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})/);
-  if (m) return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (m) return dateUtc(m[1], m[2], m[3]);
+
+  // Formats textuels (« 5 déc. 2024 ») : on repart des composantes locales
+  // pour éviter un décalage de fuseau horaire.
   const d = new Date(s);
-  return isNaN(d.getTime()) ? null : d;
+  if (isNaN(d.getTime())) return null;
+  return dateUtc(d.getFullYear(), d.getMonth() + 1, d.getDate(),
+                 d.getHours(), d.getMinutes(), d.getSeconds());
 }
 
 function texte(v) {
@@ -1056,21 +1170,40 @@ function analyserVentes(lignes) {
   if (!Array.isArray(lignes) || !lignes.length) {
     throw new Error("Le fichier ne contient aucune ligne.");
   }
-  const headers = Object.keys(lignes[0] || {});
+  const entetes = new Set();
+  for (let i = 0; i < Math.min(lignes.length, 20); i++) {
+    Object.keys(lignes[i] || {}).forEach(h => entetes.add(h));
+  }
+  const headers = Array.from(entetes);
   const map = detecterColonnes(headers);
-  const requis = ["invoice", "stock", "date", "quantity", "price"];
-  const manquants = requis.filter(c => !map[c]);
+  // Fichiers qui ne fournissent qu'une colonne « produit » : elle sert à la
+  // fois de code et de libellé.
+  if (!map.stock && map.description) map.stock = map.description;
+  const manquants = ["invoice", "stock", "date"].filter(c => !map[c]);
   if (manquants.length) {
-    const libelles = {invoice: "facture", stock: "produit/code", date: "date",
-                      quantity: "quantité", price: "prix"};
+    const libelles = {invoice: "facture", stock: "produit/code", date: "date"};
     throw new Error("Colonnes obligatoires introuvables : " +
       manquants.map(c => libelles[c]).join(", ") +
       ". Colonnes détectées : " + headers.filter(Boolean).slice(0, 18).join(", ") + ".");
   }
+  if (!((map.quantity && (map.price || map.lineTotal)) || (map.price && map.lineTotal))) {
+    const besoin = [];
+    if (!map.quantity && !(map.price && map.lineTotal)) besoin.push("quantité");
+    if (!map.price && !map.lineTotal) besoin.push("prix unitaire ou montant de ligne");
+    if (!map.quantity && !map.price && map.lineTotal) besoin.push("prix unitaire");
+    throw new Error("Colonnes obligatoires introuvables : " + besoin.join(", ") +
+      ". Colonnes détectées : " + headers.filter(Boolean).slice(0, 18).join(", ") + ".");
+  }
 
-  let geoKey = map.region || map.city || map.country || null;
-  let geoLabel = map.region ? "Régions" : (map.city ? "Villes" : (map.country ? "Pays" : "Zones"));
+  // Une région (ou un pays) sert de zone géographique principale. La ville
+  // reste une analyse distincte : on évite ainsi d'afficher deux fois la même
+  // information quand le fichier ne contient que des villes.
+  const geoKey = map.region || map.country || null;
+  const geoLabel = map.region ? "Régions" : (map.country ? "Pays" : "Zones");
   const cityKey = map.city || null;
+  const paysKey = map.country || null;
+  let prixDeduit = false;
+  let quantiteDeduite = false;
 
   const total = {
     lignes: 0, ca: 0, quantites: 0,
@@ -1094,24 +1227,38 @@ function analyserVentes(lignes) {
     const facture = texte(ligne[map.invoice]);
     const code = texte(ligne[map.stock]);
     const date = convertirDate(ligne[map.date]);
-    const quantite = convertirNombre(ligne[map.quantity]);
-    const prix = convertirNombre(ligne[map.price]);
+    let quantite = convertirNombre(ligne[map.quantity]);
+    let prix = map.price ? convertirNombre(ligne[map.price]) : NaN;
+    const totalLigne = map.lineTotal ? convertirNombre(ligne[map.lineTotal]) : NaN;
     let description = map.description ? texte(ligne[map.description]) : "";
     if (!description) description = "Description inconnue";
-    let zone = geoKey ? texte(ligne[geoKey]) : "";
-    if (!zone) zone = "Non renseigné";
+    const zoneBrute = geoKey ? texte(ligne[geoKey]) : "";
+    const zone = zoneBrute || "Non renseigné";
     const ville = cityKey ? texte(ligne[cityKey]) : "";
+    const pays = paysKey ? texte(ligne[paysKey]) : "";
+    const client = map.customer ? texte(ligne[map.customer]) : "";
+
+    // Fichiers « montant de ligne » sans prix unitaire (ou sans quantité) :
+    // on reconstitue la valeur manquante au lieu de rejeter la ligne.
+    if (!Number.isFinite(quantite) && Number.isFinite(totalLigne) &&
+        Number.isFinite(prix) && prix > 0) {
+      quantite = totalLigne / prix;
+      quantiteDeduite = true;
+    }
+    if (!Number.isFinite(prix) && Number.isFinite(totalLigne) &&
+        Number.isFinite(quantite) && quantite > 0) {
+      prix = totalLigne / quantite;
+      prixDeduit = true;
+    }
 
     if (!facture || !code || !date) continue;
     if (!Number.isFinite(quantite) || !Number.isFinite(prix)) continue;
-    if (facture.toUpperCase().startsWith("C")) continue;
-    if (facture.toUpperCase().startsWith("AV")) continue;
     if (quantite <= 0 || prix <= 0) continue;
 
     const iso = date.toISOString();
     if (dedupActif) {
-      const cle = [facture, code, description, iso, quantite, prix, zone,
-                   map.customer ? texte(ligne[map.customer]) : ""].join("\u0001");
+      // Doublons exacts, comme le pipeline : on compare la ligne brute complète.
+      const cle = JSON.stringify(ligne);
       if (doublons.has(cle)) continue;
       doublons.add(cle);
     }
@@ -1120,14 +1267,13 @@ function analyserVentes(lignes) {
     const mois = iso.slice(0, 7);
     const jourIndex = (date.getUTCDay() + 6) % 7;
     const jour = JOURS[jourIndex];
-    const client = map.customer ? texte(ligne[map.customer]) : "";
 
     total.lignes += 1;
     total.ca += caLigne;
     total.quantites += quantite;
     total.factures.add(facture);
     if (client) total.clients.add(client);
-    total.zones.add(zone);
+    if (zoneBrute) total.zones.add(zoneBrute);
     if (!premier || mois < premier) premier = mois;
     if (!dernier || mois > dernier) dernier = mois;
 
@@ -1136,10 +1282,12 @@ function analyserVentes(lignes) {
     m.chiffre_affaires += caLigne;
     m.factures.add(facture);
 
-    if (!regions.has(zone)) regions.set(zone, {region: zone, chiffre_affaires: 0, factures: new Set()});
-    const p = regions.get(zone);
-    p.chiffre_affaires += caLigne;
-    p.factures.add(facture);
+    if (geoKey) {
+      if (!regions.has(zone)) regions.set(zone, {region: zone, chiffre_affaires: 0, factures: new Set()});
+      const p = regions.get(zone);
+      p.chiffre_affaires += caLigne;
+      p.factures.add(facture);
+    }
 
     if (ville) {
       if (!villes.has(ville)) villes.set(ville, {ville, chiffre_affaires: 0, factures: new Set()});
@@ -1165,8 +1313,11 @@ function analyserVentes(lignes) {
   }
 
   if (!total.lignes) {
-    throw new Error("Aucune vente positive exploitable. Vérifiez les colonnes et les valeurs (quantité > 0, prix > 0, factures non annulées).");
+    throw new Error("Aucune vente positive exploitable. Vérifiez les colonnes et les valeurs (quantité > 0, prix > 0, dates valides).");
   }
+  // Une colonne région/pays présente mais entièrement vide ne doit pas créer
+  // une zone artificielle « Non renseigné ».
+  if (!total.zones.size) regions.clear();
 
   const caTotal = arrondi2(total.ca);
   const caProduits = arrondi2(total.caProduits);
@@ -1184,7 +1335,11 @@ function analyserVentes(lignes) {
     regions_avec_ventes: total.zones.size,
     villes_avec_ventes: villes.size,
     premier_mois: premier,
-    dernier_mois: dernier
+    dernier_mois: dernier,
+    lignes_ignorees: Math.max(0, lignes.length - total.lignes),
+    doublons_verifies: dedupActif,
+    prix_deduit: prixDeduit,
+    quantite_deduite: quantiteDeduite
   };
 
   const mensuelTri = Array.from(mensuel.values())
@@ -1287,6 +1442,7 @@ function telechargerFichier(contenu, nom, type) {
 function exporterResultats() {
   const data = etat.data;
   if (!data || !data.indicateurs) return;
+  const devise = data.devise || DEVISE;
   const lignes = [];
   const ajouter = (titre, entetes, rows) => {
     lignes.push([titre]);
@@ -1295,26 +1451,28 @@ function exporterResultats() {
     lignes.push([]);
   };
   ajouter("Indicateurs", ["Indicateur", "Valeur"], [
-    ["Chiffre d'affaires total (FCFA)", data.indicateurs.chiffre_affaires_total],
+    [`Chiffre d'affaires total (${devise})`, data.indicateurs.chiffre_affaires_total],
     ["Lignes analysées", data.indicateurs.lignes_analysees],
+    ["Lignes ignorées", data.indicateurs.lignes_ignorees || 0],
     ["Factures distinctes", data.indicateurs.nombre_factures],
     ["Clients identifiés", data.indicateurs.nombre_clients_identifies],
     ["Produits distincts", data.indicateurs.nombre_produits],
     ["Quantités vendues", data.indicateurs.quantites_vendues],
-    ["Montant moyen d'une ligne (FCFA)", data.indicateurs.montant_moyen_ligne],
+    [`Montant moyen d'une ligne (${devise})`, data.indicateurs.montant_moyen_ligne],
     ["Zones avec ventes", data.indicateurs.regions_avec_ventes],
+    ["Villes avec ventes", data.indicateurs.villes_avec_ventes || 0],
     ["Premier mois", data.indicateurs.premier_mois],
     ["Dernier mois", data.indicateurs.dernier_mois]
   ]);
-  ajouter("Chiffre d'affaires par mois", ["Mois", "CA (FCFA)", "Factures"],
+  ajouter("Chiffre d'affaires par mois", ["Mois", `CA (${devise})`, "Factures"],
     (data.mensuel || []).map(r => [r.mois, r.chiffre_affaires, r.factures]));
-  ajouter("Top produits", ["Code", "Description", "CA (FCFA)"],
+  ajouter("Top produits", ["Code", "Description", `CA (${devise})`],
     (data.produits || []).map(r => [r.stock_code, r.description, r.chiffre_affaires]));
-  ajouter("Top zones", [data.geo_label || "Zone", "CA (FCFA)", "Factures"],
+  ajouter("Top zones", [data.geo_label || "Zone", `CA (${devise})`, "Factures"],
     (data.regions || []).map(r => [r.region, r.chiffre_affaires, r.factures]));
-  ajouter("Top villes", ["Ville", "CA (FCFA)", "Factures"],
+  ajouter("Top villes", ["Ville", `CA (${devise})`, "Factures"],
     (data.villes || []).map(r => [r.ville, r.chiffre_affaires, r.factures]));
-  ajouter("Ventes par jour", ["Jour", "CA (FCFA)", "Factures"],
+  ajouter("Ventes par jour", ["Jour", `CA (${devise})`, "Factures"],
     (data.jours || []).map(r => [r.jour, r.chiffre_affaires, r.factures]));
   ajouter("Source", ["Champ", "Valeur"], [
     ["Source", etat.source],
@@ -1347,9 +1505,20 @@ async function traiterFichier(file) {
       demo: false
     });
     afficherStatut(
-      "✅ <strong>" + entier(resultat.stats.lignes_analysees) + " lignes analysées</strong> sur " +
-      entier(lignes.length) + " lues. Période : " + moisLisible(resultat.stats.premier_mois) +
-      " → " + moisLisible(resultat.stats.dernier_mois) + ". Aucune donnée n’a quitté votre navigateur.",
+      "✅ <strong>" + pluriel(resultat.stats.lignes_analysees, "ligne analysée", "lignes analysées") +
+      "</strong> sur " + pluriel(lignes.length, "ligne lue", "lignes lues") +
+      ". Période : " + moisLisible(resultat.stats.premier_mois) +
+      " → " + moisLisible(resultat.stats.dernier_mois) + "." +
+      (resultat.stats.prix_deduit ? " Prix unitaire déduit du montant de ligne." : "") +
+      (resultat.stats.quantite_deduite ? " Quantité déduite du montant et du prix." : "") +
+      (resultat.stats.lignes_ignorees
+        ? " " + pluriel(resultat.stats.lignes_ignorees, "ligne ignorée", "lignes ignorées") +
+          " : valeurs manquantes, doublons ou montants non positifs."
+        : "") +
+      (resultat.stats.doublons_verifies === false
+        ? " Fichier volumineux : les doublons n’ont pas été vérifiés."
+        : "") +
+      " Aucune donnée n’a quitté votre navigateur.",
       "ok"
     );
     document.getElementById("resultats").scrollIntoView({behavior: "smooth", block: "start"});

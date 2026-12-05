@@ -86,6 +86,15 @@ Elle permet de :
 Aucune donnée importée n’est envoyée à un serveur : tout le calcul se fait dans
 le navigateur.
 
+Dans l’application web, les dates ISO (`2024-12-05`) et françaises
+(`05/12/2024`) sont reconnues, les montants peuvent contenir des espaces, des
+points ou des virgules et le suffixe `FCFA`. La région et la ville sont
+optionnelles : les graphiques s’adaptent aux colonnes présentes. Si le prix
+unitaire manque, il est déduit du montant de ligne ; inversement, la quantité
+peut être déduite du montant et du prix. Le préfixe `C`/`AV` n’est pas utilisé
+pour écarter une facture importée, afin de ne pas supprimer une référence réelle
+qui commencerait par ces lettres ; les quantités et prix négatifs restent exclus.
+
 ## Structure du projet
 
 ```text

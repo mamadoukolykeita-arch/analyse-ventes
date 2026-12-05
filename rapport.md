@@ -1,6 +1,6 @@
 # Rapport — Analyse des ventes au Mali
 
-> Résultats générés automatiquement le 05/12/2026 à 07:38 UTC
+> Résultats générés automatiquement le 05/12/2026 à 09:54 UTC
 > à partir d’un jeu de données **entièrement simulé** à des fins pédagogiques.
 
 > ⚠️ **Nature des données.** L’entreprise « Sahel Distribution » est fictive.

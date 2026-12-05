@@ -8,7 +8,7 @@
  *
  * L'application reste ainsi utilisable hors ligne après la première visite.
  */
-const CACHE = "analyse-ventes-mali-v1";
+const CACHE = "analyse-ventes-mali-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
