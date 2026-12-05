@@ -28,6 +28,8 @@ Dans une boutique, les données de ventes s’accumulent sous forme de lignes de
 
 **Source :** [UCI Machine Learning Repository, Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail). Le jeu contient 541 909 lignes de transactions d’une boutique en ligne britannique, entre le 1er décembre 2010 et le 9 décembre 2011. Les variables décrivent notamment les factures, produits, quantités, dates, prix, clients et pays. Le prix unitaire est indiqué en livres sterling.
 
+Le programme accepte aussi un fichier de ventes personnel au format CSV ou XLSX pour tester l’analyse, à condition qu’il contienne les champs nécessaires (facture, produit, quantité, date, prix et pays). Le jeu UCI reste la source principale des résultats présentés dans ce rapport.
+
 **Référence :** Chen, D. (2015). *Online Retail* [jeu de données]. UCI Machine Learning Repository. DOI : [10.24432/C5BW33](https://doi.org/10.24432/C5BW33). Licence indiquée par UCI : CC BY 4.0.
 
 ## 6. Méthodologie et outils

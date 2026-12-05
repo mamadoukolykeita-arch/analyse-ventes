@@ -1,0 +1,53 @@
+{
+  "name": "Analyse des ventes au Mali",
+  "short_name": "Ventes Mali",
+  "description": "Application d’analyse des ventes au Mali en FCFA : indicateurs, graphiques, import CSV ou Excel, installation et fonctionnement hors ligne. Données de démonstration simulées.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "browser"],
+  "orientation": "any",
+  "background_color": "#f4f8fa",
+  "theme_color": "#0b3d2e",
+  "categories": ["business", "productivity", "education"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Analyser un fichier",
+      "short_name": "Importer",
+      "description": "Ouvrir l’application sur la zone d’import de fichiers.",
+      "url": "./?source=pwa#import",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Voir les résultats",
+      "short_name": "Résultats",
+      "description": "Afficher les indicateurs et les graphiques.",
+      "url": "./?source=pwa#resultats",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

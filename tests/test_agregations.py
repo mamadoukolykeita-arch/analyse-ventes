@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from datetime import datetime
 
-import pandas as pd
 import pytest
 
 from analyse_ventes import SCHEMA_VENTES, agreger_ventes, creer_session_spark, generer_dashboard
@@ -21,12 +20,12 @@ def spark():
 @pytest.fixture(scope="module")
 def resultats(spark):
     lignes = [
-        ("1001", "85001", "Chaise", 2, datetime(2011, 1, 3, 10), 10.0, 1.0, "United Kingdom", 20.0),
-        ("1001", "85002", "Table", 1, datetime(2011, 1, 3, 11), 30.0, 1.0, "United Kingdom", 30.0),
-        ("1002", "85001", "Chaise", 3, datetime(2011, 1, 4, 9), 10.0, 2.0, "France", 30.0),
-        ("1003", "85003", "Lampe", 1, datetime(2011, 2, 7, 9), 15.0, 3.0, "France", 15.0),
-        # Ligne non produit (port) : dans le CA total, exclue du top produits.
-        ("1003", "DOT", "Port", 1, datetime(2011, 2, 7, 10), 5.0, 3.0, "France", 5.0),
+        ("FA-2024-000001", "P1001", "Riz parfumé 5 kg", 2, datetime(2024, 1, 3, 10), 3500.0, 10001.0, "Bamako", "Bamako", "Mali", 7000.0),
+        ("FA-2024-000001", "P1013", "Sucre 1 kg", 1, datetime(2024, 1, 3, 11), 750.0, 10001.0, "Bamako", "Bamako", "Mali", 750.0),
+        ("FA-2024-000002", "P1001", "Riz parfumé 5 kg", 3, datetime(2024, 1, 4, 9), 3500.0, 10002.0, "Sikasso", "Sikasso", "Mali", 10500.0),
+        ("FA-2024-000003", "P1018", "Tissu bazin riche (mètre)", 1, datetime(2024, 2, 7, 9), 7500.0, 10003.0, "Ségou", "Ségou", "Mali", 7500.0),
+        # Ligne de service (livraison) : dans le CA total, exclue du top produits.
+        ("FA-2024-000003", "LIV001", "Frais de livraison", 1, datetime(2024, 2, 7, 10), 2000.0, 10003.0, "Ségou", "Ségou", "Mali", 2000.0),
     ]
     ventes = spark.createDataFrame(lignes, schema=SCHEMA_VENTES)
     return agreger_ventes(ventes)
@@ -35,43 +34,50 @@ def resultats(spark):
 def test_indicateurs_globaux(resultats):
     stats = resultats["stats"]
     assert stats["lignes_analysees"] == 5
-    assert stats["chiffre_affaires_total"] == pytest.approx(100.0)
+    assert stats["chiffre_affaires_total"] == pytest.approx(27750.0)
     assert stats["nombre_factures"] == 3
     assert stats["nombre_clients_identifies"] == 3
     assert stats["nombre_produits"] == 3
     assert stats["lignes_produits"] == 4
-    assert stats["chiffre_affaires_produits"] == pytest.approx(95.0)
-    assert stats["part_produits_pct"] == pytest.approx(95.0)
+    assert stats["chiffre_affaires_produits"] == pytest.approx(25750.0)
+    assert stats["part_produits_pct"] == pytest.approx(92.79, abs=0.01)
     assert stats["quantites_vendues"] == 8
-    assert stats["montant_moyen_ligne"] == pytest.approx(20.0)
-    assert stats["pays_avec_ventes"] == 2
-    assert stats["premier_mois"] == "2011-01"
-    assert stats["dernier_mois"] == "2011-02"
+    assert stats["montant_moyen_ligne"] == pytest.approx(5550.0)
+    assert stats["regions_avec_ventes"] == 3
+    assert stats["villes_avec_ventes"] == 3
+    assert stats["premier_mois"] == "2024-01"
+    assert stats["dernier_mois"] == "2024-02"
 
 
 def test_agregation_mensuelle(resultats):
     mensuel = resultats["mensuel"].set_index("mois")
-    assert list(mensuel.index) == ["2011-01", "2011-02"]
-    assert mensuel.loc["2011-01", "chiffre_affaires"] == pytest.approx(80.0)
-    assert mensuel.loc["2011-02", "chiffre_affaires"] == pytest.approx(20.0)
+    assert list(mensuel.index) == ["2024-01", "2024-02"]
+    assert mensuel.loc["2024-01", "chiffre_affaires"] == pytest.approx(18250.0)
+    assert mensuel.loc["2024-02", "chiffre_affaires"] == pytest.approx(9500.0)
 
 
-def test_top_produits_et_pays(resultats):
+def test_top_produits_regions_et_villes(resultats):
     produits = resultats["top_produits"]
-    assert produits.iloc[0]["stock_code"] == "85001"
-    assert produits.iloc[0]["chiffre_affaires"] == pytest.approx(50.0)
-    assert "DOT" not in set(produits["stock_code"])
+    assert produits.iloc[0]["stock_code"] == "P1001"
+    assert produits.iloc[0]["chiffre_affaires"] == pytest.approx(17500.0)
+    assert "LIV001" not in set(produits["stock_code"])
 
-    pays = resultats["top_pays"].set_index("country")["chiffre_affaires"]
-    assert pays["United Kingdom"] == pytest.approx(50.0)
-    assert pays["France"] == pytest.approx(50.0)
+    regions = resultats["top_regions"].set_index("region")["chiffre_affaires"]
+    assert regions["Sikasso"] == pytest.approx(10500.0)
+    assert regions["Ségou"] == pytest.approx(9500.0)
+    assert regions["Bamako"] == pytest.approx(7750.0)
+
+    villes = resultats["top_villes"].set_index("ville")["chiffre_affaires"]
+    assert villes["Sikasso"] == pytest.approx(10500.0)
+    assert villes["Ségou"] == pytest.approx(9500.0)
+    assert villes["Bamako"] == pytest.approx(7750.0)
 
 
 def test_jours_dans_le_bon_ordre(resultats):
     jours = resultats["jours"]
-    assert list(jours["jour"]) == ["Lundi", "Mardi"]
-    assert jours.iloc[0]["chiffre_affaires"] == pytest.approx(70.0)
-    assert jours.iloc[1]["chiffre_affaires"] == pytest.approx(30.0)
+    assert list(jours["jour"]) == ["Mercredi", "Jeudi"]
+    assert jours.iloc[0]["chiffre_affaires"] == pytest.approx(17250.0)
+    assert jours.iloc[1]["chiffre_affaires"] == pytest.approx(10500.0)
 
 
 def test_tableau_de_bord_genere(tmp_path, resultats):
@@ -79,20 +85,22 @@ def test_tableau_de_bord_genere(tmp_path, resultats):
         "stats": resultats["stats"],
         "mensuel": resultats["mensuel"],
         "top_produits": resultats["top_produits"],
-        "top_pays": resultats["top_pays"],
+        "top_regions": resultats["top_regions"],
+        "top_villes": resultats["top_villes"],
         "jours": resultats["jours"],
     }
     index = generer_dashboard(donnees, site_dir=tmp_path / "site")
     html = index.read_text(encoding="utf-8")
     assert "const D =" in html
-    assert "Analyse des ventes en ligne" in html
+    assert "Analyse des ventes au Mali" in html
     assert (tmp_path / "site" / "data" / "dashboard.json").exists()
 
     publie = json.loads(
         (tmp_path / "site" / "data" / "dashboard.json").read_text(encoding="utf-8")
     )
-    assert publie["indicateurs"]["chiffre_affaires_total"] == pytest.approx(100.0)
+    assert publie["indicateurs"]["chiffre_affaires_total"] == pytest.approx(27750.0)
     assert len(publie["mensuel"]) == 2
+    assert len(publie["villes"]) == 3
 
 
 def test_jeu_vide_leve_une_erreur(spark):

@@ -1,230 +1,349 @@
 {
-  "genere_le": "04/12/2026 20:56 UTC",
+  "genere_le": "04/12/2026 21:53 UTC",
+  "devise": "FCFA",
+  "geo_label": "Régions du Mali",
+  "donnees_simulees": true,
+  "source_libelle": "Sahel Distribution (entreprise fictive)",
+  "avertissement": "Données entièrement simulées à des fins pédagogiques. « Sahel Distribution » est une entreprise fictive : les montants ne représentent aucune activité réelle au Mali.",
+  "note_partiel": "",
   "indicateurs": {
-    "lignes_initiales": 541909,
-    "cellules_manquantes_initiales": 136534,
-    "doublons_exacts_initiaux": 5268,
-    "lignes_supprimees_valeurs_manquantes": 0,
-    "doublons_exacts_supprimes": 5268,
-    "annulations_exclues": 9251,
-    "lignes_non_positives_exclues": 2512,
-    "lignes_apres_nettoyage": 524878,
-    "part_conservee_pct": 96.86,
-    "lignes_analysees": 524878,
-    "chiffre_affaires_total": 10642110.8,
-    "nombre_factures": 19960,
-    "nombre_clients_identifies": 4338,
-    "montant_moyen_ligne": 20.28,
-    "quantites_vendues": 5572420,
-    "nombre_produits": 3900,
-    "lignes_produits": 522504,
-    "chiffre_affaires_produits": 10246820.87,
-    "part_produits_pct": 96.29,
-    "pays_avec_ventes": 38,
-    "premier_mois": "2010-12",
-    "dernier_mois": "2011-12"
+    "lignes_initiales": 155264,
+    "cellules_manquantes_initiales": 28774,
+    "doublons_exacts_initiaux": 618,
+    "lignes_supprimees_valeurs_manquantes": 232,
+    "doublons_exacts_supprimes": 617,
+    "annulations_exclues": 2275,
+    "lignes_non_positives_exclues": 761,
+    "lignes_apres_nettoyage": 151379,
+    "part_conservee_pct": 97.5,
+    "lignes_analysees": 151379,
+    "chiffre_affaires_total": 2216636300.0,
+    "nombre_factures": 52265,
+    "nombre_clients_identifies": 3672,
+    "montant_moyen_ligne": 14642.96,
+    "quantites_vendues": 668364,
+    "nombre_produits": 35,
+    "lignes_produits": 145161,
+    "chiffre_affaires_produits": 2205792300.0,
+    "part_produits_pct": 99.51,
+    "regions_avec_ventes": 10,
+    "villes_avec_ventes": 15,
+    "premier_mois": "2023-01",
+    "dernier_mois": "2024-12"
   },
   "mensuel": [
     {
-      "mois": "2010-12",
-      "chiffre_affaires": 821452.73,
-      "factures": 1559
+      "mois": "2023-01",
+      "chiffre_affaires": 80815900.0,
+      "factures": 1956
     },
     {
-      "mois": "2011-01",
-      "chiffre_affaires": 689811.61,
-      "factures": 1086
+      "mois": "2023-02",
+      "chiffre_affaires": 69295750.0,
+      "factures": 1627
     },
     {
-      "mois": "2011-02",
-      "chiffre_affaires": 522545.56,
-      "factures": 1100
+      "mois": "2023-03",
+      "chiffre_affaires": 92083000.0,
+      "factures": 2181
     },
     {
-      "mois": "2011-03",
-      "chiffre_affaires": 716215.26,
-      "factures": 1454
+      "mois": "2023-04",
+      "chiffre_affaires": 96837800.0,
+      "factures": 2325
     },
     {
-      "mois": "2011-04",
-      "chiffre_affaires": 536968.49,
-      "factures": 1246
+      "mois": "2023-05",
+      "chiffre_affaires": 83784650.0,
+      "factures": 1987
     },
     {
-      "mois": "2011-05",
-      "chiffre_affaires": 769296.61,
-      "factures": 1681
+      "mois": "2023-06",
+      "chiffre_affaires": 97642550.0,
+      "factures": 2304
     },
     {
-      "mois": "2011-06",
-      "chiffre_affaires": 760547.01,
-      "factures": 1533
+      "mois": "2023-07",
+      "chiffre_affaires": 82123850.0,
+      "factures": 1955
     },
     {
-      "mois": "2011-07",
-      "chiffre_affaires": 718076.12,
-      "factures": 1475
+      "mois": "2023-08",
+      "chiffre_affaires": 77613350.0,
+      "factures": 1870
     },
     {
-      "mois": "2011-08",
-      "chiffre_affaires": 757841.38,
-      "factures": 1361
+      "mois": "2023-09",
+      "chiffre_affaires": 85600000.0,
+      "factures": 1941
     },
     {
-      "mois": "2011-09",
-      "chiffre_affaires": 1056435.19,
-      "factures": 1837
+      "mois": "2023-10",
+      "chiffre_affaires": 96918100.0,
+      "factures": 2191
     },
     {
-      "mois": "2011-10",
-      "chiffre_affaires": 1151263.73,
-      "factures": 2040
+      "mois": "2023-11",
+      "chiffre_affaires": 97216050.0,
+      "factures": 2299
     },
     {
-      "mois": "2011-11",
-      "chiffre_affaires": 1503866.78,
-      "factures": 2769
+      "mois": "2023-12",
+      "chiffre_affaires": 106885550.0,
+      "factures": 2537
     },
     {
-      "mois": "2011-12",
-      "chiffre_affaires": 637790.33,
-      "factures": 819
+      "mois": "2024-01",
+      "chiffre_affaires": 89603550.0,
+      "factures": 2072
+    },
+    {
+      "mois": "2024-02",
+      "chiffre_affaires": 75849400.0,
+      "factures": 1813
+    },
+    {
+      "mois": "2024-03",
+      "chiffre_affaires": 104309150.0,
+      "factures": 2454
+    },
+    {
+      "mois": "2024-04",
+      "chiffre_affaires": 107603550.0,
+      "factures": 2467
+    },
+    {
+      "mois": "2024-05",
+      "chiffre_affaires": 89843000.0,
+      "factures": 2119
+    },
+    {
+      "mois": "2024-06",
+      "chiffre_affaires": 106454350.0,
+      "factures": 2530
+    },
+    {
+      "mois": "2024-07",
+      "chiffre_affaires": 86144800.0,
+      "factures": 2032
+    },
+    {
+      "mois": "2024-08",
+      "chiffre_affaires": 84166050.0,
+      "factures": 2047
+    },
+    {
+      "mois": "2024-09",
+      "chiffre_affaires": 94303450.0,
+      "factures": 2190
+    },
+    {
+      "mois": "2024-10",
+      "chiffre_affaires": 99033950.0,
+      "factures": 2343
+    },
+    {
+      "mois": "2024-11",
+      "chiffre_affaires": 99073800.0,
+      "factures": 2307
+    },
+    {
+      "mois": "2024-12",
+      "chiffre_affaires": 113434700.0,
+      "factures": 2718
     }
   ],
   "produits": [
     {
-      "stock_code": "22423",
-      "description": "REGENCY CAKESTAND 3 TIER",
-      "chiffre_affaires": 174156.54
+      "stock_code": "P1026",
+      "description": "Smartphone Android",
+      "chiffre_affaires": 154530000.0
     },
     {
-      "stock_code": "23843",
-      "description": "PAPER CRAFT , LITTLE BIRDIE",
-      "chiffre_affaires": 168469.6
+      "stock_code": "P1001",
+      "description": "Riz parfumé 5 kg",
+      "chiffre_affaires": 135901500.0
     },
     {
-      "stock_code": "85123A",
-      "description": "WHITE HANGING HEART T-LIGHT HOLDER",
-      "chiffre_affaires": 104284.24
+      "stock_code": "P1030",
+      "description": "Kit solaire familial",
+      "chiffre_affaires": 134700000.0
     },
     {
-      "stock_code": "47566",
-      "description": "PARTY BUNTING",
-      "chiffre_affaires": 99445.23
+      "stock_code": "P1018",
+      "description": "Tissu bazin riche (mètre)",
+      "chiffre_affaires": 120142500.0
     },
     {
-      "stock_code": "85099B",
-      "description": "JUMBO BAG RED RETROSPOT",
-      "chiffre_affaires": 94159.81
+      "stock_code": "P1002",
+      "description": "Riz local 5 kg",
+      "chiffre_affaires": 106017000.0
     },
     {
-      "stock_code": "23166",
-      "description": "MEDIUM CERAMIC TOP STORAGE JAR",
-      "chiffre_affaires": 81700.92
+      "stock_code": "P1021",
+      "description": "Boubou brodé homme",
+      "chiffre_affaires": 104325000.0
     },
     {
-      "stock_code": "23084",
-      "description": "RABBIT NIGHT LIGHT",
-      "chiffre_affaires": 66870.03
+      "stock_code": "P1025",
+      "description": "Téléphone basique",
+      "chiffre_affaires": 100175000.0
     },
     {
-      "stock_code": "22086",
-      "description": "PAPER CHAIN KIT 50'S CHRISTMAS",
-      "chiffre_affaires": 64875.59
+      "stock_code": "P1031",
+      "description": "Ventilateur",
+      "chiffre_affaires": 96705000.0
     },
     {
-      "stock_code": "84879",
-      "description": "ASSORTED COLOUR BIRD ORNAMENT",
-      "chiffre_affaires": 58927.62
+      "stock_code": "P1019",
+      "description": "Pagne wax (pièce)",
+      "chiffre_affaires": 78680000.0
     },
     {
-      "stock_code": "79321",
-      "description": "CHILLI LIGHTS",
-      "chiffre_affaires": 54096.36
+      "stock_code": "P1022",
+      "description": "Robe en bazin",
+      "chiffre_affaires": 75564000.0
     }
   ],
-  "pays": [
+  "regions": [
     {
-      "country": "United Kingdom",
-      "chiffre_affaires": 9001744.09,
-      "factures": 18019
+      "region": "Bamako",
+      "chiffre_affaires": 649858950.0,
+      "factures": 15297
     },
     {
-      "country": "Netherlands",
-      "chiffre_affaires": 285446.34,
-      "factures": 94
+      "region": "Sikasso",
+      "chiffre_affaires": 392334300.0,
+      "factures": 9329
     },
     {
-      "country": "EIRE",
-      "chiffre_affaires": 283140.52,
-      "factures": 288
+      "region": "Ségou",
+      "chiffre_affaires": 306684700.0,
+      "factures": 7267
     },
     {
-      "country": "Germany",
-      "chiffre_affaires": 228678.4,
-      "factures": 457
+      "region": "Koulikoro",
+      "chiffre_affaires": 278934450.0,
+      "factures": 6542
     },
     {
-      "country": "France",
-      "chiffre_affaires": 209625.37,
-      "factures": 392
+      "region": "Mopti",
+      "chiffre_affaires": 264645400.0,
+      "factures": 6178
     },
     {
-      "country": "Australia",
-      "chiffre_affaires": 138453.81,
-      "factures": 57
+      "region": "Kayes",
+      "chiffre_affaires": 174895650.0,
+      "factures": 4173
     },
     {
-      "country": "Spain",
-      "chiffre_affaires": 61558.56,
-      "factures": 90
+      "region": "Gao",
+      "chiffre_affaires": 66385200.0,
+      "factures": 1531
     },
     {
-      "country": "Switzerland",
-      "chiffre_affaires": 57067.6,
-      "factures": 54
+      "region": "Tombouctou",
+      "chiffre_affaires": 43072050.0,
+      "factures": 1011
     },
     {
-      "country": "Belgium",
-      "chiffre_affaires": 41196.34,
-      "factures": 98
+      "region": "Ménaka",
+      "chiffre_affaires": 21133050.0,
+      "factures": 474
     },
     {
-      "country": "Sweden",
-      "chiffre_affaires": 38367.83,
-      "factures": 36
+      "region": "Kidal",
+      "chiffre_affaires": 18692550.0,
+      "factures": 463
+    }
+  ],
+  "villes": [
+    {
+      "ville": "Bamako",
+      "chiffre_affaires": 649858950.0,
+      "factures": 15297
+    },
+    {
+      "ville": "Sikasso",
+      "chiffre_affaires": 264837450.0,
+      "factures": 6243
+    },
+    {
+      "ville": "Ségou",
+      "chiffre_affaires": 218727700.0,
+      "factures": 5176
+    },
+    {
+      "ville": "Mopti",
+      "chiffre_affaires": 175933750.0,
+      "factures": 4112
+    },
+    {
+      "ville": "Kati",
+      "chiffre_affaires": 171911850.0,
+      "factures": 4030
+    },
+    {
+      "ville": "Koutiala",
+      "chiffre_affaires": 127496850.0,
+      "factures": 3086
+    },
+    {
+      "ville": "Kayes",
+      "chiffre_affaires": 110363400.0,
+      "factures": 2638
+    },
+    {
+      "ville": "Koulikoro",
+      "chiffre_affaires": 107022600.0,
+      "factures": 2512
+    },
+    {
+      "ville": "Sévaré",
+      "chiffre_affaires": 88711650.0,
+      "factures": 2066
+    },
+    {
+      "ville": "San",
+      "chiffre_affaires": 87957000.0,
+      "factures": 2091
     }
   ],
   "jours": [
     {
       "jour": "Lundi",
-      "chiffre_affaires": 1775782.07,
-      "factures": 3126
+      "chiffre_affaires": 302235900.0,
+      "factures": 7158
     },
     {
       "jour": "Mardi",
-      "chiffre_affaires": 2175700.51,
-      "factures": 3554
+      "chiffre_affaires": 303114000.0,
+      "factures": 7153
     },
     {
       "jour": "Mercredi",
-      "chiffre_affaires": 1847074.38,
-      "factures": 3690
+      "chiffre_affaires": 320976900.0,
+      "factures": 7457
     },
     {
       "jour": "Jeudi",
-      "chiffre_affaires": 2199292.57,
-      "factures": 4246
+      "chiffre_affaires": 303123400.0,
+      "factures": 7259
     },
     {
       "jour": "Vendredi",
-      "chiffre_affaires": 1837470.49,
-      "factures": 3140
+      "chiffre_affaires": 262499400.0,
+      "factures": 6145
+    },
+    {
+      "jour": "Samedi",
+      "chiffre_affaires": 389652950.0,
+      "factures": 9074
     },
     {
       "jour": "Dimanche",
-      "chiffre_affaires": 806790.78,
-      "factures": 2204
+      "chiffre_affaires": 335033750.0,
+      "factures": 8019
     }
   ]
 }

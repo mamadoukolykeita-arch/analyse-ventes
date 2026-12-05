@@ -2,49 +2,76 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Analyse des ventes en ligne — Tableau de bord</title>
-<meta name="description" content="Tableau de bord public du mini-projet Big Data : analyse des ventes en ligne avec Pandas et PySpark.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Analyse des ventes au Mali — Application</title>
+<meta name="description" content="Application interactive d’analyse des ventes au Mali : indicateurs en FCFA, graphiques, import CSV/Excel, installation sur mobile et ordinateur, fonctionnement hors ligne.">
+<meta name="application-name" content="Ventes au Mali">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ventes Mali">
+<meta name="theme-color" content="#0b3d2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <style>
   :root{
-    --navy:#0b2a3d; --navy-2:#123f59; --teal:#12a4a4; --teal-soft:#e3f6f5;
+    --navy:#0b3d2e; --navy-2:#126b4a; --teal:#16a085; --teal-soft:#e3f6f1;
     --gold:#d9a520; --violet:#7d6bb0; --ink:#13212b; --muted:#5d7180;
-    --line:#dbe5ea; --bg:#f4f8fa; --card:#ffffff; --ok:#1f8a70;
-    --radius:18px; --shadow:0 10px 30px rgba(11,42,61,.08);
+    --line:#dbe5ea; --bg:#f4f8fa; --card:#ffffff; --ok:#1f8a70; --err:#b23b3b;
+    --radius:18px; --shadow:0 10px 30px rgba(11,61,46,.08);
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;background:var(--bg);color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     line-height:1.55}
-  a{color:#0b6b6b;text-decoration:underline;text-underline-offset:2px}
-  a:hover{color:#084f4f;text-decoration:underline}
+  a{color:#0b6b55;text-decoration:underline;text-underline-offset:2px}
+  a:hover{color:#084f3f;text-decoration:underline}
+  button{font-family:inherit}
 
-  .hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 55%,#176b87 100%);
+  .hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 55%,#178a63 100%);
     color:#fff;padding:52px 22px 44px;position:relative;overflow:hidden}
   .hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;
-    border-radius:50%;background:rgba(18,164,164,.18)}
+    border-radius:50%;background:rgba(217,165,32,.20)}
   .hero::before{content:"";position:absolute;left:-90px;bottom:-160px;width:320px;height:320px;
-    border-radius:50%;background:rgba(217,165,32,.14)}
+    border-radius:50%;background:rgba(193,39,45,.16)}
   .wrap{max-width:1180px;margin:0 auto;position:relative;z-index:1}
+  .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .hero-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;letter-spacing:.14em;
     text-transform:uppercase;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
-    padding:7px 13px;border-radius:999px;color:#dff6f4}
+    padding:7px 13px;border-radius:999px;color:#e9fbf3}
   .dot{width:8px;height:8px;border-radius:50%;background:#5ee0c8;box-shadow:0 0 0 4px rgba(94,224,200,.2)}
   h1{font-size:clamp(1.8rem,4vw,3rem);line-height:1.1;margin:18px 0 10px;letter-spacing:-.02em}
-  .hero p{max-width:760px;color:#d5e6ee;margin:0;font-size:1.03rem}
+  .hero p{max-width:820px;color:#d9eee4;margin:0;font-size:1.03rem}
   .hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;font-size:.86rem}
   .chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
-    padding:7px 12px;border-radius:999px;color:#e8f4f8}
+    padding:7px 12px;border-radius:999px;color:#eefaf4}
+  .chip.source{background:rgba(94,224,200,.16);border-color:rgba(94,224,200,.4);color:#e9fbf3;
+    max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .btn-install{display:inline-flex;align-items:center;gap:7px;background:#f2c200;color:#2b2300;
+    border:1px solid #f2c200;padding:9px 14px;border-radius:11px;font-size:.86rem;font-weight:750;
+    cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .btn-install:hover{background:#ffd633}
+  .chip-etat{background:rgba(217,165,32,.2);border:1px solid rgba(217,165,32,.45);
+    color:#ffe7a8;padding:7px 12px;border-radius:999px;font-size:.8rem}
 
   main{max-width:1180px;margin:-28px auto 0;padding:0 22px 70px;position:relative;z-index:2}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+  .banniere{display:flex;gap:12px;align-items:flex-start;background:#fff8e1;border:1px solid #f0d98a;
+    border-radius:16px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow);
+    font-size:.9rem;color:#5c4a08}
+  .banniere .ico{font-size:1.25rem;line-height:1.2}
+  .banniere strong{color:#3f3300}
+  .banniere.locale{background:#e8f7ef;border-color:#b9e6cf;color:#155e3d}
+  .banniere.locale strong{color:#0b4a2e}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px}
   .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
     padding:18px 18px 16px;box-shadow:var(--shadow)}
-  .kpi .label{font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+  .kpi .label{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
     font-weight:600}
-  .kpi .value{font-size:1.55rem;font-weight:750;letter-spacing:-.02em;margin:6px 0 2px;
-    color:var(--navy)}
+  .kpi .value{font-size:1.42rem;font-weight:750;letter-spacing:-.02em;margin:6px 0 2px;
+    color:var(--navy);overflow-wrap:anywhere}
   .kpi .hint{font-size:.78rem;color:var(--muted)}
   .kpi.highlight{border-top:4px solid var(--teal)}
   .kpi.gold{border-top:4px solid var(--gold)}
@@ -62,9 +89,9 @@
   .chart.tall{height:430px}
 
   .insight{display:flex;gap:12px;align-items:flex-start;background:var(--teal-soft);
-    border:1px solid #bfe9e6;border-radius:14px;padding:13px 15px;margin-top:12px;
-    font-size:.9rem;color:#155e5e}
-  .insight strong{color:#0b4a4a}
+    border:1px solid #bfe9e0;border-radius:14px;padding:13px 15px;margin-top:12px;
+    font-size:.9rem;color:#155e50}
+  .insight strong{color:#0b4a3a}
   .insight .ico{font-size:1.15rem;line-height:1.2}
 
   table{width:100%;border-collapse:collapse;font-size:.9rem}
@@ -75,57 +102,150 @@
   .num{font-variant-numeric:tabular-nums}
   details summary{cursor:pointer;font-weight:600;color:var(--navy);padding:4px 0}
   details[open] summary{margin-bottom:8px}
+  .table-wrap{max-height:360px;overflow:auto;border-radius:10px}
 
   .downloads{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
   .btn{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);
     color:var(--navy);padding:9px 13px;border-radius:11px;font-size:.86rem;font-weight:600;
-    box-shadow:0 2px 6px rgba(11,42,61,.04);text-decoration:none}
-  .btn:hover{background:var(--teal-soft);border-color:#bfe9e6;text-decoration:none}
+    box-shadow:0 2px 6px rgba(11,61,46,.04);text-decoration:none;cursor:pointer}
+  .btn:hover{background:var(--teal-soft);border-color:#bfe9e0;text-decoration:none}
   .btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
   .btn.primary:hover{background:var(--navy-2)}
+  .btn[hidden]{display:none!important}
+
+  .app-panel{background:linear-gradient(135deg,#ffffff 0%,#eefbf6 100%);
+    border:1px solid #bfe9e0;border-radius:22px;padding:20px;margin-top:26px;
+    box-shadow:var(--shadow)}
+  .app-panel .section-head{align-items:flex-start}
+  .app-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .uploader{display:flex;gap:16px;align-items:center;border:1.6px dashed #9fd8cc;
+    border-radius:16px;padding:18px;background:#fff;transition:.18s ease;flex-wrap:wrap}
+  .uploader.drag{border-color:var(--teal);background:var(--teal-soft);transform:scale(1.006)}
+  .uploader-icon{font-size:2.1rem;line-height:1;width:52px;height:52px;display:grid;
+    place-items:center;background:var(--teal-soft);border-radius:14px;flex:none}
+  .uploader strong{color:var(--navy);font-size:1rem}
+  .uploader p{margin:4px 0 0;color:var(--muted);font-size:.88rem}
+  .linklike{background:none;border:0;padding:0;color:#0b6b55;font:inherit;
+    font-weight:650;text-decoration:underline;cursor:pointer}
+  .uploader-links{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:7px;
+    font-size:.82rem;color:var(--muted)}
+  .uploader-progress{margin-left:auto;display:flex;align-items:center;gap:9px;
+    color:var(--navy);font-size:.86rem;font-weight:600}
+  .spinner{width:17px;height:17px;border-radius:50%;border:2.5px solid #c9e9e0;
+    border-top-color:var(--teal);animation:tourne .8s linear infinite;display:inline-block}
+  @keyframes tourne{to{transform:rotate(360deg)}}
+  .statut{margin-top:12px;border-radius:12px;padding:10px 13px;font-size:.88rem;
+    border:1px solid transparent}
+  .statut.ok{background:#e7f7ef;border-color:#b9e6cf;color:#155e3d}
+  .statut.err{background:#fdecec;border-color:#f4c7c7;color:#8a2424}
+  .statut.info{background:#eef4ff;border-color:#cddcff;color:#254a8a}
+  .dataset-info{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:12px;padding:11px 14px;
+    background:#fff;border:1px solid var(--line);border-radius:12px;font-size:.83rem;
+    color:#334b5b}
+  .dataset-info strong{color:var(--navy)}
+  .privacy{color:#155e3d;font-weight:600}
 
   .notes{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
   @media(max-width:860px){.notes{grid-template-columns:1fr}}
   .notes ul{margin:8px 0 0;padding-left:20px;color:#334b5b;font-size:.9rem}
   .notes li{margin:6px 0}
-  .tag{display:inline-block;background:var(--teal-soft);color:#0f6b6b;font-size:.74rem;
+  .tag{display:inline-block;background:var(--teal-soft);color:#0f6b5b;font-size:.74rem;
     font-weight:700;padding:4px 9px;border-radius:999px;margin:0 6px 6px 0}
+  .install-card{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center}
+  @media(max-width:860px){.install-card{grid-template-columns:1fr}}
+  .install-card h3{margin:0 0 6px;font-size:1.05rem;color:var(--navy)}
+  .install-card p{margin:0;color:#334b5b;font-size:.9rem}
+  .install-actions{display:flex;flex-wrap:wrap;gap:9px;justify-content:flex-end}
+  @media(max-width:860px){.install-actions{justify-content:flex-start}}
+  .install-note{grid-column:1/-1;color:var(--muted);font-size:.8rem;margin:0}
   footer{max-width:1180px;margin:0 auto;padding:26px 22px 46px;color:var(--muted);font-size:.84rem;
     border-top:1px solid var(--line)}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
     clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="hero">
   <div class="wrap">
-    <span class="eyebrow"><span class="dot"></span> Mini-projet Big Data · Pandas + PySpark</span>
-    <h1>Analyse des ventes en ligne</h1>
-    <p>Comment les ventes d’une boutique en ligne évoluent-elles dans le temps et
-      comment se répartissent-elles entre produits, pays et jours de la semaine ?
-      Explorez les résultats du jeu de données public UCI <em>Online Retail</em>.</p>
+    <div class="hero-top">
+      <span class="eyebrow"><span class="dot"></span> Application Big Data · Mali · FCFA</span>
+      <div class="hero-actions">
+        <span id="etat-hors-ligne" class="chip-etat" hidden>● Hors ligne</span>
+        <button class="btn-install" data-install hidden>📲 Installer l’application</button>
+      </div>
+    </div>
+    <h1>Analyse des ventes au Mali</h1>
+    <p id="hero-description">Comment les ventes d’un distributeur malien évoluent-elles dans le temps
+      et comment se répartissent-elles entre produits, régions et jours de la semaine ?
+      Explorez un jeu de démonstration <strong>simulé</strong> (« Sahel Distribution »)
+      ou importez vos propres ventes en FCFA pour une analyse immédiate, directement
+      dans votre navigateur.</p>
     <div class="hero-meta">
-      <span class="chip">📦 541 909 transactions d’origine</span>
-      <span class="chip">🗓️ Déc. 2010 – Déc. 2011</span>
-      <span class="chip">💷 Montants en GBP</span>
+      <span class="chip" id="chip-lignes">📦 Transactions simulées</span>
+      <span class="chip" id="chip-periode">🗓️ 2023 – 2024</span>
+      <span class="chip">💵 Montants en FCFA</span>
       <span class="chip" id="genere-le">Généré récemment</span>
+      <span class="chip source" id="chip-source">Sahel Distribution (simulation)</span>
     </div>
   </div>
 </header>
 
 <main>
+  <div id="banniere" class="banniere simulee" role="note">
+    <span class="ico" aria-hidden="true">⚠️</span>
+    <div><strong>Données de démonstration simulées.</strong>
+      « Sahel Distribution » est une entreprise fictive. Les montants ne représentent
+      aucune activité réelle au Mali. Importez votre propre fichier pour analyser vos
+      vraies ventes.</div>
+  </div>
+
+  <section class="app-panel" id="import">
+    <div class="section-head">
+      <div>
+        <h2>Analyser mes données</h2>
+        <p>Importez un fichier CSV, TSV ou Excel. Les colonnes françaises ou anglaises sont reconnues automatiquement.</p>
+      </div>
+      <div class="app-actions">
+        <a class="btn" href="assets/donnees_exemple.csv" download>⬇ Exemple CSV</a>
+        <a class="btn" href="assets/application_hors_ligne.html" download>💾 Version hors ligne</a>
+      </div>
+    </div>
+    <div class="uploader" id="zone-depot">
+      <input type="file" id="fichier" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden>
+      <div class="uploader-icon" aria-hidden="true">📊</div>
+      <div style="flex:1;min-width:230px">
+        <strong>Glissez votre fichier ici</strong>
+        <p>ou <button class="linklike" id="btn-parcourir" type="button">choisissez un fichier</button>.
+          Colonnes acceptées : facture, produit, description, quantité, date, prix, client, ville, région, pays.</p>
+        <div class="uploader-links">
+          <a href="assets/donnees_exemple.csv" download>Télécharger un exemple</a>
+          <span>·</span>
+          <button class="linklike" id="btn-demo" type="button" hidden>Revenir au jeu de démonstration</button>
+          <span>·</span>
+          <button class="linklike" id="btn-export" type="button">Exporter les résultats</button>
+        </div>
+      </div>
+      <div class="uploader-progress" id="uploader-progress" hidden>
+        <span class="spinner" aria-hidden="true"></span><span id="progress-texte">Analyse…</span>
+      </div>
+    </div>
+    <div id="statut" class="statut" role="status" aria-live="polite" hidden></div>
+    <div id="dataset-info" class="dataset-info" hidden></div>
+  </section>
+
   <div class="kpis" id="kpis" aria-label="Indicateurs clés"></div>
 
-  <section>
+  <section id="resultats">
     <div class="section-head">
       <div>
         <h2>Évolution du chiffre d’affaires</h2>
-        <p>Chiffre d’affaires mensuel et nombre de factures distinctes.</p>
+        <p>Chiffre d’affaires mensuel (en FCFA) et nombre de factures distinctes.</p>
       </div>
     </div>
     <div class="card">
       <div id="chart-mensuel" class="chart" role="img"
-        aria-label="Graphique du chiffre d’affaires par mois"></div>
+        aria-label="Graphique du chiffre d’affaires par mois en FCFA"></div>
       <div class="insight" id="insight-mensuel"></div>
     </div>
   </section>
@@ -133,8 +253,8 @@
   <section>
     <div class="section-head">
       <div>
-        <h2>Produits et marchés</h2>
-        <p>Les dix premiers produits et pays par chiffre d’affaires.</p>
+        <h2 id="titre-zones">Produits et régions</h2>
+        <p id="sous-titre-zones">Les dix premiers produits et les principales régions du Mali par chiffre d’affaires.</p>
       </div>
     </div>
     <div class="grid-2">
@@ -144,10 +264,25 @@
         <div class="insight" id="insight-produits"></div>
       </div>
       <div class="card">
-        <div id="chart-pays" class="chart tall" role="img"
-          aria-label="Graphique des dix pays au chiffre d’affaires le plus élevé"></div>
-        <div class="insight" id="insight-pays"></div>
+        <div id="chart-regions" class="chart tall" role="img"
+          aria-label="Graphique des régions du Mali au chiffre d’affaires le plus élevé"></div>
+        <div class="insight" id="insight-regions"></div>
       </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2>Marchés locaux : les villes du Mali</h2>
+        <p>Chiffre d’affaires par ville (Bamako, Sikasso, Ségou, Mopti, Kayes, Gao,
+          Tombouctou, Kidal, Ménaka, Koulikoro, etc.).</p>
+      </div>
+    </div>
+    <div class="card">
+      <div id="chart-villes" class="chart" role="img"
+        aria-label="Graphique du chiffre d’affaires par ville du Mali"></div>
+      <div class="insight" id="insight-villes"></div>
     </div>
   </section>
 
@@ -176,21 +311,83 @@
       <div class="card">
         <details open>
           <summary>Chiffre d’affaires par mois</summary>
-          <table id="table-mensuel">
-            <thead><tr><th>Mois</th><th>Chiffre d’affaires (GBP)</th><th>Factures</th></tr></thead>
-            <tbody></tbody>
-          </table>
+          <div class="table-wrap">
+            <table id="table-mensuel">
+              <thead><tr><th>Mois</th><th>Chiffre d’affaires (FCFA)</th><th>Factures</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
         </details>
       </div>
       <div class="card">
         <details open>
           <summary>Top 10 produits</summary>
-          <table id="table-produits">
-            <thead><tr><th>Produit</th><th>Code</th><th>CA (GBP)</th></tr></thead>
-            <tbody></tbody>
-          </table>
+          <div class="table-wrap">
+            <table id="table-produits">
+              <thead><tr><th>Produit</th><th>Code</th><th>CA (FCFA)</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
         </details>
       </div>
+      <div class="card">
+        <details>
+          <summary id="titre-table-zones">Top 10 régions</summary>
+          <div class="table-wrap">
+            <table id="table-regions">
+              <thead><tr><th id="th-zone">Région</th><th>CA (FCFA)</th><th>Factures</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+      <div class="card">
+        <details>
+          <summary>Top 10 villes du Mali</summary>
+          <div class="table-wrap">
+            <table id="table-villes">
+              <thead><tr><th>Ville</th><th>CA (FCFA)</th><th>Factures</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+      <div class="card">
+        <details>
+          <summary>Ventes par jour</summary>
+          <div class="table-wrap">
+            <table id="table-jours">
+              <thead><tr><th>Jour</th><th>CA (FCFA)</th><th>Factures</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="installation">
+    <div class="section-head">
+      <div>
+        <h2>Installer l’application</h2>
+        <p>Une vraie application : installation sur mobile ou ordinateur, accès hors ligne.</p>
+      </div>
+    </div>
+    <div class="card install-card">
+      <div>
+        <h3>📲 Sur l’écran d’accueil</h3>
+        <p>Sur Android, Windows ou macOS, utilisez le bouton « Installer ». Sur iPhone/iPad :
+          bouton Partager <strong>⎋</strong> puis « Sur l’écran d’accueil ». L’application
+          s’ouvre alors en plein écran, sans barre d’adresse.</p>
+      </div>
+      <div class="install-actions">
+        <button class="btn primary" data-install hidden>Installer l’application</button>
+        <a class="btn" href="assets/application_hors_ligne.html" download>💾 Fichier autonome (.html)</a>
+        <a class="btn" href="assets/application_analyse_ventes.zip" download>📦 Pack complet (.zip)</a>
+      </div>
+      <p class="install-note">Le fichier autonome contient Plotly, PapaParse et SheetJS : il
+        fonctionne sans Internet, y compris en l’ouvrant directement depuis votre disque.
+        Le pack ZIP contient le site complet à héberger où vous voulez.</p>
     </div>
   </section>
 
@@ -205,47 +402,53 @@
       <div class="card">
         <h3 style="margin:0 0 6px;font-size:1rem;color:var(--navy)">Méthode</h3>
         <ul>
-          <li><strong>Pandas</strong> : lecture du classeur Excel, contrôle des types,
-            mesure des valeurs manquantes et des doublons, nettoyage et calcul de
+          <li><strong>Données simulées</strong> : un générateur reproductible crée des ventes
+            réalistes pour un distributeur malien fictif (2023–2024), avec saisonnalité
+            (Ramadan, Tabaski, fêtes), effet jour de semaine et défauts volontaires.</li>
+          <li><strong>Pandas</strong> : lecture du CSV, contrôle des types, mesure des valeurs
+            manquantes et des doublons, nettoyage et calcul de
             <code>quantité × prix unitaire</code>.</li>
           <li><strong>PySpark</strong> en mode local : filtrage, regroupements et
             agrégations distribuées sur le CSV propre.</li>
           <li><strong>Matplotlib</strong> : graphiques PNG ; <strong>Plotly</strong> :
-            version interactive de ce tableau de bord.</li>
-          <li><strong>Nettoyage</strong> : annulations (factures commençant par C),
-            quantités ≤ 0 et prix ≤ 0 exclus ; clients inconnus conservés.</li>
-          <li><strong>Classement produits</strong> : seules les références à 5 chiffres
-            (éventuellement suivies de lettres) sont retenues. Le port, les frais et
-            les bons cadeaux restent dans le chiffre d’affaires total, mais sont
-            exclus du top produits.</li>
+            version interactive de cette application.</li>
+          <li><strong>Nettoyage</strong> : avoirs (factures commençant par AV), annulations
+            (préfixe C), quantités ≤ 0 et prix ≤ 0 exclus ; clients inconnus conservés.</li>
+          <li><strong>Classement produits</strong> : les lignes de service (livraison,
+            frais de dossier) restent dans le chiffre d’affaires total, mais sont exclues
+            du top produits.</li>
+          <li><strong>Import dynamique</strong> : le fichier est analysé localement
+            dans le navigateur avec les mêmes règles ; aucune donnée n’est envoyée.</li>
         </ul>
       </div>
       <div class="card">
         <h3 style="margin:0 0 6px;font-size:1rem;color:var(--navy)">À garder en tête</h3>
         <p style="margin:0;font-size:.9rem;color:#334b5b">
           Le chiffre d’affaires n’est pas le bénéfice : les coûts ne sont pas fournis.
-          Les données concernent une seule boutique et une période historique courte
-          (décembre 2011 est partiel : arrêt au 9 décembre). Les résultats ne se
-          généralisent pas à tout le commerce en ligne et ne prouvent pas les causes
-          des variations.</p>
+          Les données de démonstration sont <strong>entièrement simulées</strong> :
+          elles ne décrivent aucune entreprise réelle et ne permettent pas de généraliser
+          au marché malien. Les variations observées reflètent les hypothèses du
+          générateur, pas une causalité réelle.</p>
         <div style="margin-top:12px">
-          <span class="tag">Source UCI</span><span class="tag">Licence CC BY 4.0</span>
-          <span class="tag">Données agrégées</span>
+          <span class="tag">Mali</span><span class="tag">FCFA</span>
+          <span class="tag">Données simulées</span><span class="tag">Analyse locale</span>
+          <span class="tag">Hors ligne</span>
         </div>
       </div>
     </div>
     <div class="card" style="margin-top:16px">
       <h3 style="margin:0 0 4px;font-size:1rem;color:var(--navy)">Télécharger</h3>
       <p style="margin:0 0 10px;color:var(--muted);font-size:.88rem">
-        Les tableaux agrégés et les images du rapport.</p>
+        Les tableaux agrégés, les images du rapport et la présentation.</p>
       <div class="downloads">
         <a class="btn primary" href="assets/ventes_mensuelles.csv" download>⬇ CA mensuel (CSV)</a>
         <a class="btn" href="assets/top_produits.csv" download>⬇ Top produits (CSV)</a>
-        <a class="btn" href="assets/ventes_par_pays.csv" download>⬇ Ventes par pays (CSV)</a>
+        <a class="btn" href="assets/ventes_par_region.csv" download>⬇ Ventes par région (CSV)</a>
+        <a class="btn" href="assets/ventes_par_ville.csv" download>⬇ Ventes par ville (CSV)</a>
         <a class="btn" href="assets/ventes_par_jour.csv" download>⬇ Ventes par jour (CSV)</a>
         <a class="btn" href="assets/01_chiffre_affaires_mensuel.png" download>🖼 CA mensuel</a>
         <a class="btn" href="assets/02_top_produits.png" download>🖼 Top produits</a>
-        <a class="btn" href="assets/03_ventes_par_pays.png" download>🖼 Pays</a>
+        <a class="btn" href="assets/03_ventes_par_region.png" download>🖼 Régions</a>
         <a class="btn" href="assets/04_ventes_par_jour.png" download>🖼 Jours</a>
         <a class="btn" href="https://github.com/mamadoukolykeita-arch/analyse-ventes/blob/main/rapport.md" target="_blank" rel="noopener">📄 Rapport complet</a>
         <a class="btn" href="assets/presentation_analyse_ventes.pptx" download>🎤 Présentation (PPTX)</a>
@@ -256,33 +459,70 @@
 
 <footer>
   <div class="wrap" style="padding:0">
-    Mini-projet Big Data — Analyse des ventes en ligne · Données :
-    <a href="https://archive.ics.uci.edu/dataset/352/online+retail" target="_blank" rel="noopener">
-      UCI Online Retail</a> (Chen, 2015, CC BY 4.0) · Généré le
+    Mini-projet Big Data — Analyse des ventes au Mali · Données <strong>simulées</strong>
+    (Sahel Distribution, entreprise fictive) · Montants en FCFA · Généré le
     <span id="footer-date">—</span> · <a href="https://github.com/mamadoukolykeita-arch/analyse-ventes">Code source</a>
     · <a href="https://github.com/mamadoukolykeita-arch/analyse-ventes/blob/main/rapport.md">Rapport</a>
   </div>
 </footer>
 
 <script src="assets/plotly.min.js"></script>
+<script src="assets/papaparse.min.js"></script>
+<script src="assets/xlsx.full.min.js"></script>
 <script>
-/* Repli si le fichier Plotly local est absent (ouverture hors ligne). */
+/* Repli si un fichier local est absent (ouverture hors ligne). */
 if (typeof Plotly === "undefined") {
   document.write('<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"><\/script>');
 }
+if (typeof Papa === "undefined") {
+  document.write('<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"><\/script>');
+}
 </script>
 <script>
-const D = {"genere_le": "04/12/2026 20:56 UTC", "indicateurs": {"lignes_initiales": 541909, "cellules_manquantes_initiales": 136534, "doublons_exacts_initiaux": 5268, "lignes_supprimees_valeurs_manquantes": 0, "doublons_exacts_supprimes": 5268, "annulations_exclues": 9251, "lignes_non_positives_exclues": 2512, "lignes_apres_nettoyage": 524878, "part_conservee_pct": 96.86, "lignes_analysees": 524878, "chiffre_affaires_total": 10642110.8, "nombre_factures": 19960, "nombre_clients_identifies": 4338, "montant_moyen_ligne": 20.28, "quantites_vendues": 5572420, "nombre_produits": 3900, "lignes_produits": 522504, "chiffre_affaires_produits": 10246820.87, "part_produits_pct": 96.29, "pays_avec_ventes": 38, "premier_mois": "2010-12", "dernier_mois": "2011-12"}, "mensuel": [{"mois": "2010-12", "chiffre_affaires": 821452.73, "factures": 1559}, {"mois": "2011-01", "chiffre_affaires": 689811.61, "factures": 1086}, {"mois": "2011-02", "chiffre_affaires": 522545.56, "factures": 1100}, {"mois": "2011-03", "chiffre_affaires": 716215.26, "factures": 1454}, {"mois": "2011-04", "chiffre_affaires": 536968.49, "factures": 1246}, {"mois": "2011-05", "chiffre_affaires": 769296.61, "factures": 1681}, {"mois": "2011-06", "chiffre_affaires": 760547.01, "factures": 1533}, {"mois": "2011-07", "chiffre_affaires": 718076.12, "factures": 1475}, {"mois": "2011-08", "chiffre_affaires": 757841.38, "factures": 1361}, {"mois": "2011-09", "chiffre_affaires": 1056435.19, "factures": 1837}, {"mois": "2011-10", "chiffre_affaires": 1151263.73, "factures": 2040}, {"mois": "2011-11", "chiffre_affaires": 1503866.78, "factures": 2769}, {"mois": "2011-12", "chiffre_affaires": 637790.33, "factures": 819}], "produits": [{"stock_code": "22423", "description": "REGENCY CAKESTAND 3 TIER", "chiffre_affaires": 174156.54}, {"stock_code": "23843", "description": "PAPER CRAFT , LITTLE BIRDIE", "chiffre_affaires": 168469.6}, {"stock_code": "85123A", "description": "WHITE HANGING HEART T-LIGHT HOLDER", "chiffre_affaires": 104284.24}, {"stock_code": "47566", "description": "PARTY BUNTING", "chiffre_affaires": 99445.23}, {"stock_code": "85099B", "description": "JUMBO BAG RED RETROSPOT", "chiffre_affaires": 94159.81}, {"stock_code": "23166", "description": "MEDIUM CERAMIC TOP STORAGE JAR", "chiffre_affaires": 81700.92}, {"stock_code": "23084", "description": "RABBIT NIGHT LIGHT", "chiffre_affaires": 66870.03}, {"stock_code": "22086", "description": "PAPER CHAIN KIT 50'S CHRISTMAS", "chiffre_affaires": 64875.59}, {"stock_code": "84879", "description": "ASSORTED COLOUR BIRD ORNAMENT", "chiffre_affaires": 58927.62}, {"stock_code": "79321", "description": "CHILLI LIGHTS", "chiffre_affaires": 54096.36}], "pays": [{"country": "United Kingdom", "chiffre_affaires": 9001744.09, "factures": 18019}, {"country": "Netherlands", "chiffre_affaires": 285446.34, "factures": 94}, {"country": "EIRE", "chiffre_affaires": 283140.52, "factures": 288}, {"country": "Germany", "chiffre_affaires": 228678.4, "factures": 457}, {"country": "France", "chiffre_affaires": 209625.37, "factures": 392}, {"country": "Australia", "chiffre_affaires": 138453.81, "factures": 57}, {"country": "Spain", "chiffre_affaires": 61558.56, "factures": 90}, {"country": "Switzerland", "chiffre_affaires": 57067.6, "factures": 54}, {"country": "Belgium", "chiffre_affaires": 41196.34, "factures": 98}, {"country": "Sweden", "chiffre_affaires": 38367.83, "factures": 36}], "jours": [{"jour": "Lundi", "chiffre_affaires": 1775782.07, "factures": 3126}, {"jour": "Mardi", "chiffre_affaires": 2175700.51, "factures": 3554}, {"jour": "Mercredi", "chiffre_affaires": 1847074.38, "factures": 3690}, {"jour": "Jeudi", "chiffre_affaires": 2199292.57, "factures": 4246}, {"jour": "Vendredi", "chiffre_affaires": 1837470.49, "factures": 3140}, {"jour": "Dimanche", "chiffre_affaires": 806790.78, "factures": 2204}]};
+const D = {"genere_le": "04/12/2026 21:53 UTC", "devise": "FCFA", "geo_label": "Régions du Mali", "donnees_simulees": true, "source_libelle": "Sahel Distribution (entreprise fictive)", "avertissement": "Données entièrement simulées à des fins pédagogiques. « Sahel Distribution » est une entreprise fictive : les montants ne représentent aucune activité réelle au Mali.", "note_partiel": "", "indicateurs": {"lignes_initiales": 155264, "cellules_manquantes_initiales": 28774, "doublons_exacts_initiaux": 618, "lignes_supprimees_valeurs_manquantes": 232, "doublons_exacts_supprimes": 617, "annulations_exclues": 2275, "lignes_non_positives_exclues": 761, "lignes_apres_nettoyage": 151379, "part_conservee_pct": 97.5, "lignes_analysees": 151379, "chiffre_affaires_total": 2216636300.0, "nombre_factures": 52265, "nombre_clients_identifies": 3672, "montant_moyen_ligne": 14642.96, "quantites_vendues": 668364, "nombre_produits": 35, "lignes_produits": 145161, "chiffre_affaires_produits": 2205792300.0, "part_produits_pct": 99.51, "regions_avec_ventes": 10, "villes_avec_ventes": 15, "premier_mois": "2023-01", "dernier_mois": "2024-12"}, "mensuel": [{"mois": "2023-01", "chiffre_affaires": 80815900.0, "factures": 1956}, {"mois": "2023-02", "chiffre_affaires": 69295750.0, "factures": 1627}, {"mois": "2023-03", "chiffre_affaires": 92083000.0, "factures": 2181}, {"mois": "2023-04", "chiffre_affaires": 96837800.0, "factures": 2325}, {"mois": "2023-05", "chiffre_affaires": 83784650.0, "factures": 1987}, {"mois": "2023-06", "chiffre_affaires": 97642550.0, "factures": 2304}, {"mois": "2023-07", "chiffre_affaires": 82123850.0, "factures": 1955}, {"mois": "2023-08", "chiffre_affaires": 77613350.0, "factures": 1870}, {"mois": "2023-09", "chiffre_affaires": 85600000.0, "factures": 1941}, {"mois": "2023-10", "chiffre_affaires": 96918100.0, "factures": 2191}, {"mois": "2023-11", "chiffre_affaires": 97216050.0, "factures": 2299}, {"mois": "2023-12", "chiffre_affaires": 106885550.0, "factures": 2537}, {"mois": "2024-01", "chiffre_affaires": 89603550.0, "factures": 2072}, {"mois": "2024-02", "chiffre_affaires": 75849400.0, "factures": 1813}, {"mois": "2024-03", "chiffre_affaires": 104309150.0, "factures": 2454}, {"mois": "2024-04", "chiffre_affaires": 107603550.0, "factures": 2467}, {"mois": "2024-05", "chiffre_affaires": 89843000.0, "factures": 2119}, {"mois": "2024-06", "chiffre_affaires": 106454350.0, "factures": 2530}, {"mois": "2024-07", "chiffre_affaires": 86144800.0, "factures": 2032}, {"mois": "2024-08", "chiffre_affaires": 84166050.0, "factures": 2047}, {"mois": "2024-09", "chiffre_affaires": 94303450.0, "factures": 2190}, {"mois": "2024-10", "chiffre_affaires": 99033950.0, "factures": 2343}, {"mois": "2024-11", "chiffre_affaires": 99073800.0, "factures": 2307}, {"mois": "2024-12", "chiffre_affaires": 113434700.0, "factures": 2718}], "produits": [{"stock_code": "P1026", "description": "Smartphone Android", "chiffre_affaires": 154530000.0}, {"stock_code": "P1001", "description": "Riz parfumé 5 kg", "chiffre_affaires": 135901500.0}, {"stock_code": "P1030", "description": "Kit solaire familial", "chiffre_affaires": 134700000.0}, {"stock_code": "P1018", "description": "Tissu bazin riche (mètre)", "chiffre_affaires": 120142500.0}, {"stock_code": "P1002", "description": "Riz local 5 kg", "chiffre_affaires": 106017000.0}, {"stock_code": "P1021", "description": "Boubou brodé homme", "chiffre_affaires": 104325000.0}, {"stock_code": "P1025", "description": "Téléphone basique", "chiffre_affaires": 100175000.0}, {"stock_code": "P1031", "description": "Ventilateur", "chiffre_affaires": 96705000.0}, {"stock_code": "P1019", "description": "Pagne wax (pièce)", "chiffre_affaires": 78680000.0}, {"stock_code": "P1022", "description": "Robe en bazin", "chiffre_affaires": 75564000.0}], "regions": [{"region": "Bamako", "chiffre_affaires": 649858950.0, "factures": 15297}, {"region": "Sikasso", "chiffre_affaires": 392334300.0, "factures": 9329}, {"region": "Ségou", "chiffre_affaires": 306684700.0, "factures": 7267}, {"region": "Koulikoro", "chiffre_affaires": 278934450.0, "factures": 6542}, {"region": "Mopti", "chiffre_affaires": 264645400.0, "factures": 6178}, {"region": "Kayes", "chiffre_affaires": 174895650.0, "factures": 4173}, {"region": "Gao", "chiffre_affaires": 66385200.0, "factures": 1531}, {"region": "Tombouctou", "chiffre_affaires": 43072050.0, "factures": 1011}, {"region": "Ménaka", "chiffre_affaires": 21133050.0, "factures": 474}, {"region": "Kidal", "chiffre_affaires": 18692550.0, "factures": 463}], "villes": [{"ville": "Bamako", "chiffre_affaires": 649858950.0, "factures": 15297}, {"ville": "Sikasso", "chiffre_affaires": 264837450.0, "factures": 6243}, {"ville": "Ségou", "chiffre_affaires": 218727700.0, "factures": 5176}, {"ville": "Mopti", "chiffre_affaires": 175933750.0, "factures": 4112}, {"ville": "Kati", "chiffre_affaires": 171911850.0, "factures": 4030}, {"ville": "Koutiala", "chiffre_affaires": 127496850.0, "factures": 3086}, {"ville": "Kayes", "chiffre_affaires": 110363400.0, "factures": 2638}, {"ville": "Koulikoro", "chiffre_affaires": 107022600.0, "factures": 2512}, {"ville": "Sévaré", "chiffre_affaires": 88711650.0, "factures": 2066}, {"ville": "San", "chiffre_affaires": 87957000.0, "factures": 2091}], "jours": [{"jour": "Lundi", "chiffre_affaires": 302235900.0, "factures": 7158}, {"jour": "Mardi", "chiffre_affaires": 303114000.0, "factures": 7153}, {"jour": "Mercredi", "chiffre_affaires": 320976900.0, "factures": 7457}, {"jour": "Jeudi", "chiffre_affaires": 303123400.0, "factures": 7259}, {"jour": "Vendredi", "chiffre_affaires": 262499400.0, "factures": 6145}, {"jour": "Samedi", "chiffre_affaires": 389652950.0, "factures": 9074}, {"jour": "Dimanche", "chiffre_affaires": 335033750.0, "factures": 8019}]};
+</script>
+<script>
+"use strict";
 
+/* ===================================================================== */
+/* 1. Formatage et état global                                          */
+/* ===================================================================== */
+const DEVISE = (typeof D !== "undefined" && D && D.devise) ? D.devise : "FCFA";
 const nf = new Intl.NumberFormat("fr-FR", {maximumFractionDigits: 0});
+const nf1 = new Intl.NumberFormat("fr-FR", {maximumFractionDigits: 1});
 const nf2 = new Intl.NumberFormat("fr-FR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
-const money = v => nf2.format(v) + " £";
-const money0 = v => nf.format(Math.round(v)) + " £";
-const axisMoney = v => {
-  if (Math.abs(v) >= 1e6) return (v / 1e6).toLocaleString("fr-FR", {maximumFractionDigits: 1}) + " M£";
-  if (Math.abs(v) >= 1e3) return (v / 1e3).toLocaleString("fr-FR", {maximumFractionDigits: 0}) + " k£";
-  return nf.format(v) + " £";
+
+function nombre(v) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
+const money = v => nf.format(Math.round(nombre(v))) + " " + DEVISE;
+const money0 = money;
+const moneyCompact = v => {
+  const n = nombre(v);
+  if (Math.abs(n) >= 1e9) return nf2.format(n / 1e9) + " Md " + DEVISE;
+  if (Math.abs(n) >= 1e6) return nf2.format(n / 1e6) + " M " + DEVISE;
+  return nf.format(Math.round(n)) + " " + DEVISE;
 };
+const entier = v => nf.format(Math.round(nombre(v)));
+const pourcent = v => nf1.format(nombre(v)) + " %";
+const enMillions = v => nombre(v) / 1e6;
+
+function esc(v) {
+  return String(v == null ? "" : v)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+const MOIS_FR = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.",
+                 "août", "sept.", "oct.", "nov.", "déc."];
+function moisLisible(m) {
+  if (!m) return "—";
+  const [annee, mois] = String(m).split("-");
+  const index = parseInt(mois, 10) - 1;
+  return (MOIS_FR[index] || mois) + " " + annee;
+}
 
 const BASE_LAYOUT = {
   font: {family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif',
@@ -290,8 +530,9 @@ const BASE_LAYOUT = {
   paper_bgcolor: "rgba(0,0,0,0)",
   plot_bgcolor: "rgba(0,0,0,0)",
   margin: {l: 62, r: 22, t: 18, b: 54},
-  hoverlabel: {bgcolor: "#0b2a3d", font: {color: "#fff"}},
-  showlegend: false
+  hoverlabel: {bgcolor: "#0b3d2e", font: {color: "#fff"}},
+  showlegend: false,
+  autosize: true
 };
 const CONFIG = {displayModeBar: false, responsive: true};
 const AXIS = {
@@ -299,42 +540,124 @@ const AXIS = {
   tickfont: {size: 12}
 };
 
+/* Les données de démonstration sont injectées par le pipeline Python. */
+const DEMO = (typeof D !== "undefined") ? D : null;
+const etat = {
+  data: DEMO,
+  source: DEMO && DEMO.source_libelle ? DEMO.source_libelle : "Jeu de démonstration",
+  lignesInitiales: DEMO && DEMO.indicateurs ? DEMO.indicateurs.lignes_initiales : null,
+  fichier: null,
+  demo: true
+};
+
+/* ===================================================================== */
+/* 2. Rendu du tableau de bord                                          */
+/* ===================================================================== */
 function kpiCard(label, value, hint, cls) {
   return `<div class="kpi ${cls || ""}">
-    <div class="label">${label}</div>
+    <div class="label">${esc(label)}</div>
     <div class="value">${value}</div>
-    <div class="hint">${hint || ""}</div>
+    <div class="hint">${esc(hint || "")}</div>
   </div>`;
 }
 
-const I = D.indicateurs;
-document.getElementById("kpis").innerHTML = [
-  kpiCard("Chiffre d’affaires", money0(I.chiffre_affaires_total),
-    "Ventes positives retenues", "highlight"),
-  kpiCard("Factures", nf.format(I.nombre_factures), "Factures distinctes"),
-  kpiCard("Clients identifiés", nf.format(I.nombre_clients_identifies),
-    "Hors clients sans identifiant", "gold"),
-  kpiCard("Lignes analysées", nf.format(I.lignes_analysees),
-    "Après nettoyage des transactions"),
-  kpiCard("Produits distincts", nf.format(I.nombre_produits),
-    "Références produit analysées"),
-  kpiCard("Quantités vendues", nf.format(I.quantites_vendues), "Articles facturés"),
-  kpiCard("Panier moyen ligne", money(I.montant_moyen_ligne), "Montant moyen d’une ligne")
-].join("");
+function rendreKpis(I) {
+  document.getElementById("kpis").innerHTML = [
+    kpiCard("Chiffre d’affaires", moneyCompact(I.chiffre_affaires_total),
+      "Ventes positives retenues", "highlight"),
+    kpiCard("Factures", entier(I.nombre_factures), "Factures distinctes"),
+    kpiCard("Clients identifiés", entier(I.nombre_clients_identifies),
+      "Hors clients sans identifiant", "gold"),
+    kpiCard("Régions", entier(I.regions_avec_ventes), "Régions du Mali avec des ventes"),
+    ...(I.villes_avec_ventes != null
+      ? [kpiCard("Villes", entier(I.villes_avec_ventes), "Villes avec des ventes")] : []),
+    kpiCard("Lignes analysées", entier(I.lignes_analysees),
+      "Après nettoyage des transactions"),
+    kpiCard("Produits distincts", entier(I.nombre_produits),
+      "Références produit analysées"),
+    kpiCard("Quantités vendues", entier(I.quantites_vendues), "Articles facturés"),
+    kpiCard("Panier moyen ligne", money(I.montant_moyen_ligne), "Montant moyen d’une ligne")
+  ].join("");
+}
 
-document.getElementById("genere-le").textContent = "Généré le " + D.genere_le;
-document.getElementById("footer-date").textContent = D.genere_le;
+function majBanniere(meta) {
+  const b = document.getElementById("banniere");
+  if (!b) return;
+  if (meta.demo) {
+    b.className = "banniere simulee";
+    b.innerHTML =
+      '<span class="ico" aria-hidden="true">⚠️</span><div><strong>Données de démonstration simulées.</strong> ' +
+      '« Sahel Distribution » est une entreprise fictive. Les montants ne représentent ' +
+      'aucune activité réelle au Mali. Importez votre propre fichier pour analyser vos ' +
+      'vraies ventes.</div>';
+  } else {
+    b.className = "banniere locale";
+    b.innerHTML =
+      '<span class="ico" aria-hidden="true">🔒</span><div><strong>Votre fichier est analysé localement.</strong> ' +
+      'Aucune donnée n’est envoyée à un serveur. Les montants sont interprétés en ' + DEVISE + '.</div>';
+  }
+}
 
-/* ---------- Graphique mensuel : barres CA + courbe factures ---------- */
-{
-  const mois = D.mensuel.map(r => r.mois);
-  const ca = D.mensuel.map(r => r.chiffre_affaires);
-  const factures = D.mensuel.map(r => r.factures);
-  Plotly.newPlot("chart-mensuel", [
+function rendreEntete(data, meta) {
+  const I = data.indicateurs;
+  const chipLignes = document.getElementById("chip-lignes");
+  const chipPeriode = document.getElementById("chip-periode");
+  const genere = document.getElementById("genere-le");
+  const source = document.getElementById("chip-source");
+  if (chipLignes) chipLignes.textContent = "📦 " + entier(I.lignes_analysees) + " lignes analysées";
+  if (chipPeriode) chipPeriode.textContent = "🗓️ " + moisLisible(I.premier_mois) + " – " + moisLisible(I.dernier_mois);
+  if (genere) genere.textContent = "Généré le " + data.genere_le;
+  if (source) {
+    source.textContent = "📁 " + meta.source;
+    source.title = meta.source;
+  }
+  const footer = document.getElementById("footer-date");
+  if (footer) footer.textContent = data.genere_le;
+
+  const libelleZones = data.geo_label || "Zones géographiques";
+  const titreZones = document.getElementById("titre-zones");
+  if (titreZones) titreZones.textContent = "Produits et " + libelleZones.toLowerCase();
+  const sousTitre = document.getElementById("sous-titre-zones");
+  if (sousTitre) sousTitre.textContent =
+    "Les dix premiers produits et les principales zones (" + libelleZones.toLowerCase() +
+    ") par chiffre d’affaires.";
+  const titreTable = document.getElementById("titre-table-zones");
+  if (titreTable) titreTable.textContent = "Top 10 " + libelleZones.toLowerCase();
+  const thZone = document.getElementById("th-zone");
+  if (thZone) thZone.textContent = libelleZones;
+
+  const infos = document.getElementById("dataset-info");
+  if (infos) {
+    infos.hidden = false;
+    const lues = meta.lignesInitiales != null ? entier(meta.lignesInitiales) : "—";
+    infos.innerHTML =
+      `<span><strong>Source :</strong> ${esc(meta.source)}</span>` +
+      `<span><strong>Lignes :</strong> ${lues} lues → ${entier(I.lignes_analysees)} analysées</span>` +
+      `<span><strong>Période :</strong> ${moisLisible(I.premier_mois)} → ${moisLisible(I.dernier_mois)}</span>` +
+      `<span class="privacy">🔒 Analyse locale, aucune donnée envoyée.</span>`;
+  }
+  majBanniere(meta);
+}
+
+function rendreMensuel(data) {
+  const rows = data.mensuel || [];
+  const el = document.getElementById("chart-mensuel");
+  const insight = document.getElementById("insight-mensuel");
+  if (!rows.length) {
+    Plotly.purge(el);
+    insight.innerHTML = `<span class="ico">📈</span><div>Aucune vente mensuelle à afficher.</div>`;
+    return;
+  }
+  const mois = rows.map(r => r.mois);
+  const ca = rows.map(r => r.chiffre_affaires);
+  const factures = rows.map(r => r.factures);
+  const caTexte = ca.map(v => nf.format(Math.round(nombre(v))));
+  Plotly.react(el, [
     {
-      type: "bar", x: mois, y: ca, name: "Chiffre d’affaires",
-      marker: {color: "#176B87"}, yaxis: "y",
-      hovertemplate: "<b>%{x}</b><br>CA : %{y:,.0f} £<extra></extra>"
+      type: "bar", x: mois, y: ca.map(enMillions), name: "Chiffre d’affaires",
+      marker: {color: "#126b4a"},
+      customdata: caTexte,
+      hovertemplate: "<b>%{x}</b><br>CA : %{customdata} " + DEVISE + "<extra></extra>"
     },
     {
       type: "scatter", mode: "lines+markers", x: mois, y: factures,
@@ -344,121 +667,832 @@ document.getElementById("footer-date").textContent = D.genere_le;
     }
   ], Object.assign({}, BASE_LAYOUT, {
     xaxis: Object.assign({}, AXIS, {type: "category"}),
-    yaxis: Object.assign({}, AXIS, {title: {text: "Chiffre d’affaires (GBP)"}, tickprefix: ""}),
+    yaxis: Object.assign({}, AXIS, {title: {text: "Millions de " + DEVISE}}),
     yaxis2: {overlaying: "y", side: "right", showgrid: false,
       title: {text: "Factures"}, tickfont: {size: 12}, color: "#8a6a10"},
     margin: {l: 70, r: 58, t: 18, b: 60},
     bargap: 0.32
   }), CONFIG);
 
-  let maxM = D.mensuel[0], minM = D.mensuel[0];
-  D.mensuel.forEach(r => {
+  let maxM = rows[0], minM = rows[0];
+  rows.forEach(r => {
     if (r.chiffre_affaires > maxM.chiffre_affaires) maxM = r;
     if (r.chiffre_affaires < minM.chiffre_affaires) minM = r;
   });
-  document.getElementById("insight-mensuel").innerHTML =
-    `<span class="ico">📈</span><div><strong>${maxM.mois}</strong> est le mois au plus
+  const note = data.donnees_simulees
+    ? " Ces variations proviennent des hypothèses de saisonnalité du simulateur (Ramadan, Tabaski, fêtes), pas d’une observation réelle."
+    : " Le graphique décrit la période ; il n’explique pas seul les causes des variations.";
+  insight.innerHTML =
+    `<span class="ico">📈</span><div><strong>${esc(moisLisible(maxM.mois))}</strong> est le mois au plus
      fort chiffre d’affaires (<strong>${money0(maxM.chiffre_affaires)}</strong>), contre
-     <strong>${money0(minM.chiffre_affaires)}</strong> en <strong>${minM.mois}</strong>.
-     Le graphique décrit la période, il n’explique pas seul les causes des variations.</div>`;
+     <strong>${money0(minM.chiffre_affaires)}</strong> en <strong>${esc(moisLisible(minM.mois))}</strong>.${note}</div>`;
 }
 
-/* ---------- Produits ---------- */
-{
-  const rows = D.produits.slice().reverse();
-  const noms = rows.map(r => r.description);
-  const ca = rows.map(r => r.chiffre_affaires);
-  const codes = rows.map(r => r.stock_code);
-  Plotly.newPlot("chart-produits", [{
-    type: "bar", orientation: "h", x: ca, y: noms,
-    marker: {color: "#64CCC5"},
-    customdata: codes,
-    hovertemplate: "<b>%{y}</b><br>Code : %{customdata}<br>CA : %{x:,.0f} £<extra></extra>"
+function rendreProduits(data) {
+  const rows = data.produits || [];
+  const el = document.getElementById("chart-produits");
+  const insight = document.getElementById("insight-produits");
+  if (!rows.length) {
+    Plotly.purge(el);
+    insight.innerHTML = `<span class="ico">🏆</span><div>Aucun produit à afficher.</div>`;
+    return;
+  }
+  const inverses = rows.slice().reverse();
+  Plotly.react(el, [{
+    type: "bar", orientation: "h",
+    x: inverses.map(r => enMillions(r.chiffre_affaires)),
+    y: inverses.map(r => r.description),
+    marker: {color: "#2ab7a9"},
+    customdata: inverses.map(r => [r.stock_code, nf.format(Math.round(nombre(r.chiffre_affaires)))]),
+    hovertemplate: "<b>%{y}</b><br>Code : %{customdata[0]}<br>CA : %{customdata[1]} " + DEVISE + "<extra></extra>"
   }], Object.assign({}, BASE_LAYOUT, {
-    margin: {l: 150, r: 24, t: 10, b: 46},
-    xaxis: Object.assign({}, AXIS, {tickformat: ",.0f"}),
+    margin: {l: 160, r: 24, t: 10, b: 46},
+    xaxis: Object.assign({}, AXIS, {title: {text: "Millions de " + DEVISE}}),
     yaxis: Object.assign({}, AXIS, {automargin: true}),
     bargap: 0.28
   }), CONFIG);
 
-  const top = D.produits[0];
-  document.getElementById("insight-produits").innerHTML =
-    `<span class="ico">🏆</span><div><strong>${top.description}</strong>
-     (code ${top.stock_code}) arrive en tête avec
-     <strong>${money0(top.chiffre_affaires)}</strong>. Le port, les frais et les
-     bons cadeaux sont exclus de ce classement, mais restent dans le chiffre
+  const top = rows[0];
+  insight.innerHTML =
+    `<span class="ico">🏆</span><div><strong>${esc(top.description)}</strong>
+     (code ${esc(top.stock_code)}) arrive en tête avec
+     <strong>${money0(top.chiffre_affaires)}</strong>. Les frais de livraison et de
+     dossier sont exclus de ce classement, mais restent dans le chiffre
      d’affaires total. Le classement mesure le CA, pas la marge.</div>`;
 }
 
-/* ---------- Pays ---------- */
-{
-  const rows = D.pays.slice().reverse();
-  const pays = rows.map(r => r.country);
-  const ca = rows.map(r => r.chiffre_affaires);
-  const factures = rows.map(r => r.factures);
-  Plotly.newPlot("chart-pays", [{
-    type: "bar", orientation: "h", x: ca, y: pays,
+function rendreRegions(data) {
+  const rows = data.regions || [];
+  const el = document.getElementById("chart-regions");
+  const insight = document.getElementById("insight-regions");
+  const libelle = data.geo_label || "Zones";
+  if (!rows.length) {
+    Plotly.purge(el);
+    insight.innerHTML = `<span class="ico">🌍</span><div>Aucune zone à afficher.</div>`;
+    return;
+  }
+  const cle = rows[0].region != null ? "region" : (rows[0].country != null ? "country" : "region");
+  const inverses = rows.slice().reverse();
+  Plotly.react(el, [{
+    type: "bar", orientation: "h",
+    x: inverses.map(r => enMillions(r.chiffre_affaires)),
+    y: inverses.map(r => r[cle]),
     marker: {color: "#d9a520"},
-    customdata: factures,
-    hovertemplate: "<b>%{y}</b><br>CA : %{x:,.0f} £<br>Factures : %{customdata:,.0f}<extra></extra>"
+    customdata: inverses.map(r => nf.format(Math.round(nombre(r.chiffre_affaires)))),
+    hovertemplate: "<b>%{y}</b><br>CA : %{customdata} " + DEVISE + "<extra></extra>"
   }], Object.assign({}, BASE_LAYOUT, {
-    margin: {l: 120, r: 24, t: 10, b: 46},
-    xaxis: Object.assign({}, AXIS, {tickformat: ",.0f"}),
+    margin: {l: 130, r: 24, t: 10, b: 46},
+    xaxis: Object.assign({}, AXIS, {title: {text: "Millions de " + DEVISE}}),
     yaxis: Object.assign({}, AXIS, {automargin: true}),
     bargap: 0.28
   }), CONFIG);
 
-  const top = D.pays[0];
-  const part = 100 * top.chiffre_affaires / I.chiffre_affaires_total;
-  document.getElementById("insight-pays").innerHTML =
-    `<span class="ico">🌍</span><div><strong>${top.country}</strong> concentre
-     <strong>${part.toLocaleString("fr-FR", {maximumFractionDigits: 1})} %</strong>
-     du chiffre d’affaires du top 10 pays, avec
-     <strong>${money0(top.chiffre_affaires)}</strong>. Cette part décrit cette
-     boutique, pas le marché mondial.</div>`;
+  const top = rows[0];
+  const totalTop = rows.reduce((s, r) => s + nombre(r.chiffre_affaires), 0);
+  const part = totalTop ? 100 * nombre(top.chiffre_affaires) / totalTop : 0;
+  insight.innerHTML =
+    `<span class="ico">🌍</span><div><strong>${esc(top[cle])}</strong> concentre
+     <strong>${pourcent(part)}</strong> du chiffre d’affaires du top 10
+     ${esc(libelle.toLowerCase())}, avec <strong>${money0(top.chiffre_affaires)}</strong>.
+     Cette part décrit ce jeu de données, pas le marché malien dans son ensemble.</div>`;
 }
 
-/* ---------- Jours ---------- */
-{
-  const jours = D.jours.map(r => r.jour);
-  const ca = D.jours.map(r => r.chiffre_affaires);
-  const maxi = Math.max(...ca);
-  const couleurs = ca.map(v => v === maxi ? "#12a4a4" : "#8E7DBE");
-  Plotly.newPlot("chart-jours", [{
-    type: "bar", x: jours, y: ca, marker: {color: couleurs},
-    hovertemplate: "<b>%{x}</b><br>CA : %{y:,.0f} £<extra></extra>"
+function rendreVilles(data) {
+  const rows = data.villes || [];
+  const el = document.getElementById("chart-villes");
+  const insight = document.getElementById("insight-villes");
+  if (!el || !insight) return;
+  if (!rows.length) {
+    Plotly.purge(el);
+    insight.innerHTML = `<span class="ico">🏙️</span><div>Aucune ville à afficher dans ce fichier.</div>`;
+    return;
+  }
+  const inverses = rows.slice().reverse();
+  Plotly.react(el, [{
+    type: "bar", orientation: "h",
+    x: inverses.map(r => enMillions(r.chiffre_affaires)),
+    y: inverses.map(r => r.ville),
+    marker: {color: "#7d6bb0"},
+    customdata: inverses.map(r => nf.format(Math.round(nombre(r.chiffre_affaires)))),
+    hovertemplate: "<b>%{y}</b><br>CA : %{customdata} " + DEVISE + "<extra></extra>"
+  }], Object.assign({}, BASE_LAYOUT, {
+    margin: {l: 130, r: 24, t: 10, b: 46},
+    xaxis: Object.assign({}, AXIS, {title: {text: "Millions de " + DEVISE}}),
+    yaxis: Object.assign({}, AXIS, {automargin: true}),
+    bargap: 0.28
+  }), CONFIG);
+
+  const top = rows[0];
+  const totalTop = rows.reduce((s, r) => s + nombre(r.chiffre_affaires), 0);
+  const part = totalTop ? 100 * nombre(top.chiffre_affaires) / totalTop : 0;
+  insight.innerHTML =
+    `<span class="ico">🏙️</span><div><strong>${esc(top.ville)}</strong> est la ville au
+     chiffre d’affaires le plus élevé (<strong>${money0(top.chiffre_affaires)}</strong>),
+     soit <strong>${pourcent(part)}</strong> du top 10 des villes. Ces montants
+     décrivent le jeu de données analysé, pas l’ensemble du marché malien.</div>`;
+}
+
+function rendreJours(data) {
+  const rows = data.jours || [];
+  const el = document.getElementById("chart-jours");
+  const insight = document.getElementById("insight-jours");
+  if (!rows.length) {
+    Plotly.purge(el);
+    insight.innerHTML = `<span class="ico">📅</span><div>Aucune vente par jour à afficher.</div>`;
+    return;
+  }
+  const jours = rows.map(r => r.jour);
+  const ca = rows.map(r => r.chiffre_affaires);
+  const maxi = Math.max.apply(null, ca);
+  const couleurs = ca.map(v => v === maxi ? "#16a085" : "#8E7DBE");
+  Plotly.react(el, [{
+    type: "bar", x: jours, y: ca.map(enMillions), marker: {color: couleurs},
+    customdata: ca.map(v => nf.format(Math.round(nombre(v)))),
+    hovertemplate: "<b>%{x}</b><br>CA : %{customdata} " + DEVISE + "<extra></extra>"
   }], Object.assign({}, BASE_LAYOUT, {
     xaxis: Object.assign({}, AXIS, {type: "category"}),
-    yaxis: Object.assign({}, AXIS, {tickformat: ",.0f"}),
+    yaxis: Object.assign({}, AXIS, {title: {text: "Millions de " + DEVISE}}),
     bargap: 0.38
   }), CONFIG);
 
   const iMax = ca.indexOf(maxi);
-  const min = Math.min(...ca);
+  const min = Math.min.apply(null, ca);
   const tous = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
-  const absents = tous.filter(j => !jours.includes(j));
+  const absents = tous.filter(j => jours.indexOf(j) === -1);
   const noteAbsents = absents.length
     ? ` Aucune vente n’est enregistrée le ${absents.join(", ")} dans ce jeu de données.`
     : "";
-  document.getElementById("insight-jours").innerHTML =
-    `<span class="ico">📅</span><div>Le <strong>${jours[iMax]}</strong> enregistre le
+  insight.innerHTML =
+    `<span class="ico">📅</span><div>Le <strong>${esc(jours[iMax])}</strong> enregistre le
      chiffre d’affaires le plus élevé (<strong>${money0(maxi)}</strong>), contre
      <strong>${money0(min)}</strong> au plus bas.${noteAbsents} Comparez avec le
      nombre de factures avant d’en déduire un effet du jour.</div>`;
 }
 
-/* ---------- Tableaux ---------- */
-{
+function rendreTableaux(data) {
   const tb = document.querySelector("#table-mensuel tbody");
-  tb.innerHTML = D.mensuel.map(r =>
-    `<tr><td>${r.mois}</td><td class="num">${nf2.format(r.chiffre_affaires)}</td>
-     <td class="num">${nf.format(r.factures)}</td></tr>`).join("");
+  tb.innerHTML = (data.mensuel || []).map(r =>
+    `<tr><td>${esc(moisLisible(r.mois))}</td><td class="num">${nf.format(Math.round(nombre(r.chiffre_affaires)))}</td>
+     <td class="num">${entier(r.factures)}</td></tr>`).join("");
 
   const tp = document.querySelector("#table-produits tbody");
-  tp.innerHTML = D.produits.map(r =>
-    `<tr><td title="${r.description}">${r.description}</td>
-     <td class="num">${r.stock_code}</td>
-     <td class="num">${nf2.format(r.chiffre_affaires)}</td></tr>`).join("");
+  tp.innerHTML = (data.produits || []).map(r =>
+    `<tr><td title="${esc(r.description)}">${esc(r.description)}</td>
+     <td class="num">${esc(r.stock_code)}</td>
+     <td class="num">${nf.format(Math.round(nombre(r.chiffre_affaires)))}</td></tr>`).join("");
+
+  const tz = document.querySelector("#table-regions tbody");
+  const cle = (data.regions && data.regions[0] && data.regions[0].region != null) ? "region" : "country";
+  tz.innerHTML = (data.regions || []).map(r =>
+    `<tr><td>${esc(r[cle] != null ? r[cle] : r.region)}</td><td class="num">${nf.format(Math.round(nombre(r.chiffre_affaires)))}</td>
+     <td class="num">${entier(r.factures)}</td></tr>`).join("");
+
+  const tj = document.querySelector("#table-jours tbody");
+  tj.innerHTML = (data.jours || []).map(r =>
+    `<tr><td>${esc(r.jour)}</td><td class="num">${nf.format(Math.round(nombre(r.chiffre_affaires)))}</td>
+     <td class="num">${entier(r.factures)}</td></tr>`).join("");
+
+  const tv = document.querySelector("#table-villes tbody");
+  tv.innerHTML = (data.villes || []).map(r =>
+    `<tr><td>${esc(r.ville)}</td><td class="num">${nf.format(Math.round(nombre(r.chiffre_affaires)))}</td>
+     <td class="num">${entier(r.factures)}</td></tr>`).join("");
+}
+
+function rendreTout(data, meta) {
+  if (!data || !data.indicateurs) return;
+  etat.data = data;
+  etat.source = meta.source;
+  etat.lignesInitiales = meta.lignesInitiales;
+  etat.fichier = meta.fichier || null;
+  etat.demo = !!meta.demo;
+  rendreEntete(data, meta);
+  rendreKpis(data.indicateurs);
+  rendreMensuel(data);
+  rendreProduits(data);
+  rendreRegions(data);
+  rendreVilles(data);
+  rendreJours(data);
+  rendreTableaux(data);
+  const btnDemo = document.getElementById("btn-demo");
+  if (btnDemo) btnDemo.hidden = etat.demo;
+}
+
+/* ===================================================================== */
+/* 3. Lecture des fichiers (CSV, TSV, Excel)                             */
+/* ===================================================================== */
+const ALIAS = {
+  invoice: ["invoice", "invoiceno", "invoice_no", "invoicenumber", "invoice number",
+            "facture", "nofacture", "numfacture", "numero", "numerofacture",
+            "n°facture", "bill", "order", "commande"],
+  stock: ["stockcode", "stock_code", "stock", "code", "codeproduit", "codepro",
+          "code_produit", "reference", "ref", "sku", "productcode", "product_code", "article"],
+  description: ["description", "produit", "product", "libelle", "designation",
+                "nom", "item", "designationproduit"],
+  quantity: ["quantity", "quantite", "qty", "qte", "units", "unites", "nombre",
+             "quantitevendue"],
+  date: ["invoicedate", "invoice_date", "date", "datefacture", "invoice date",
+         "date facture", "datetime", "timestamp", "datevente"],
+  price: ["unitprice", "unit_price", "prix", "prixunitaire", "prix unitaire",
+          "prix_unitaire", "price", "pu", "montantunitaire", "prixunitaireht"],
+  customer: ["customerid", "customer_id", "customer", "client", "clientid",
+             "client_id", "idclient", "id client", "noclient", "numclient",
+             "codeclient"],
+  city: ["city", "ville", "commune", "localite", "localité", "zone"],
+  region: ["region", "région", "regions", "régions", "province", "etat", "state"],
+  country: ["country", "pays", "nation"],
+  lineTotal: ["linetotal", "line_total", "montant", "total", "total_ligne",
+              "montantligne", "montanttotal"]
+};
+
+const CODES_SERVICE = new Set(["LIV001", "FRA001"]);
+const MOTIF_SERVICE = /^(frais|livraison|port|remise)\b/i;
+
+function estLigneService(code, description) {
+  if (CODES_SERVICE.has(String(code || "").toUpperCase())) return true;
+  return MOTIF_SERVICE.test(String(description || ""));
+}
+
+function normaliserEntete(v) {
+  return String(v == null ? "" : v)
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]/g, "");
+}
+
+function detecterColonnes(headers) {
+  const paires = headers
+    .filter(h => h != null && String(h).trim() !== "" && !/^__EMPTY/.test(String(h)))
+    .map(h => [h, normaliserEntete(h)]);
+  const map = {};
+  const utilises = new Set();
+
+  // 1) Correspondances exactes, champ par champ.
+  for (const [champ, alias] of Object.entries(ALIAS)) {
+    const cibles = alias.map(normaliserEntete);
+    const trouve = paires.find(([h, n]) => !utilises.has(h) && cibles.indexOf(n) !== -1);
+    if (trouve) {
+      map[champ] = trouve[0];
+      utilises.add(trouve[0]);
+    }
+  }
+
+  // 2) Correspondances partielles, en privilégiant le plus long alias.
+  for (const [champ, alias] of Object.entries(ALIAS)) {
+    if (map[champ]) continue;
+    const cibles = alias.map(normaliserEntete).filter(a => a.length >= 4);
+    let meilleur = null;
+    let longueur = 0;
+    for (const [h, n] of paires) {
+      if (utilises.has(h)) continue;
+      for (const a of cibles) {
+        if (n.indexOf(a) !== -1 || a.indexOf(n) !== -1) {
+          if (a.length > longueur) {
+            meilleur = h;
+            longueur = a.length;
+          }
+        }
+      }
+    }
+    if (meilleur) {
+      map[champ] = meilleur;
+      utilises.add(meilleur);
+    }
+  }
+  return map;
+}
+
+function lireCsv(file) {
+  return new Promise((resolve, reject) => {
+    if (typeof Papa === "undefined") {
+      reject(new Error("Le lecteur CSV n’est pas disponible. Utilisez la version hors ligne complète."));
+      return;
+    }
+    Papa.parse(file, {
+      header: true,
+      skipEmptyLines: "greedy",
+      dynamicTyping: false,
+      complete: resultat => {
+        if (resultat.errors && resultat.errors.length && !resultat.data.length) {
+          reject(new Error("Lecture CSV impossible : " + resultat.errors[0].message));
+          return;
+        }
+        resolve(resultat.data);
+      },
+      error: err => reject(new Error("Lecture CSV impossible : " + (err.message || err)))
+    });
+  });
+}
+
+async function lireExcel(file) {
+  if (typeof XLSX === "undefined") {
+    throw new Error("Le lecteur Excel n’est pas disponible. Utilisez la version hors ligne complète.");
+  }
+  const tampon = await file.arrayBuffer();
+  const classeur = XLSX.read(tampon, {type: "array", cellDates: true});
+  if (!classeur.SheetNames.length) throw new Error("Le classeur Excel est vide.");
+  const feuille = classeur.Sheets[classeur.SheetNames[0]];
+  return XLSX.utils.sheet_to_json(feuille, {defval: null, raw: true});
+}
+
+function convertirNombre(v) {
+  if (typeof v === "number") return Number.isFinite(v) ? v : NaN;
+  if (v == null) return NaN;
+  let s = String(v).trim().replace(/\s|\u00a0/g, "").replace(/[£$€]/g, "");
+  if (s === "") return NaN;
+  if (s.indexOf(",") !== -1 && s.indexOf(".") !== -1) {
+    s = s.replace(/\./g, "").replace(",", ".");
+  } else if (s.indexOf(",") !== -1) {
+    s = s.replace(",", ".");
+  }
+  const n = Number(s);
+  return Number.isFinite(n) ? n : NaN;
+}
+
+function convertirDate(v) {
+  if (v instanceof Date) return isNaN(v.getTime()) ? null : v;
+  if (typeof v === "number" && Number.isFinite(v)) {
+    // Numéro de série Excel (base 1899-12-30).
+    const ms = Date.UTC(1899, 11, 30) + Math.round(v * 86400000);
+    const d = new Date(ms);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  if (v == null) return null;
+  let s = String(v).trim();
+  if (!s) return null;
+
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (m) {
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
+  }
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (m) {
+    let a = +m[1], b = +m[2];
+    let jour = a, mois = b;
+    // Format jour/mois/année si le premier nombre dépasse 12.
+    if (a > 12 && b <= 12) { jour = a; mois = b; }
+    else { jour = b; mois = a; }
+    return new Date(Date.UTC(+m[3], mois - 1, jour, +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
+  }
+  m = s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+  if (m) return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+function texte(v) {
+  return v == null ? "" : String(v).trim();
+}
+
+/* ===================================================================== */
+/* 4. Moteur d'agrégation local (mêmes règles que le pipeline Python)    */
+/* ===================================================================== */
+const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+
+function arrondi2(v) {
+  return Math.round((v + Number.EPSILON) * 100) / 100;
+}
+
+function analyserVentes(lignes) {
+  if (!Array.isArray(lignes) || !lignes.length) {
+    throw new Error("Le fichier ne contient aucune ligne.");
+  }
+  const headers = Object.keys(lignes[0] || {});
+  const map = detecterColonnes(headers);
+  const requis = ["invoice", "stock", "date", "quantity", "price"];
+  const manquants = requis.filter(c => !map[c]);
+  if (manquants.length) {
+    const libelles = {invoice: "facture", stock: "produit/code", date: "date",
+                      quantity: "quantité", price: "prix"};
+    throw new Error("Colonnes obligatoires introuvables : " +
+      manquants.map(c => libelles[c]).join(", ") +
+      ". Colonnes détectées : " + headers.filter(Boolean).slice(0, 18).join(", ") + ".");
+  }
+
+  let geoKey = map.region || map.city || map.country || null;
+  let geoLabel = map.region ? "Régions" : (map.city ? "Villes" : (map.country ? "Pays" : "Zones"));
+  const cityKey = map.city || null;
+
+  const total = {
+    lignes: 0, ca: 0, quantites: 0,
+    factures: new Set(), clients: new Set(), zones: new Set(), produits: new Set(),
+    caProduits: 0
+  };
+  const mensuel = new Map();
+  const produits = new Map();
+  const regions = new Map();
+  const villes = new Map();
+  const jours = new Map();
+  const doublons = new Set();
+  const dedupActif = lignes.length <= 800000;
+  let premier = null;
+  let dernier = null;
+
+  for (let i = 0; i < lignes.length; i++) {
+    const ligne = lignes[i];
+    if (!ligne || typeof ligne !== "object") continue;
+
+    const facture = texte(ligne[map.invoice]);
+    const code = texte(ligne[map.stock]);
+    const date = convertirDate(ligne[map.date]);
+    const quantite = convertirNombre(ligne[map.quantity]);
+    const prix = convertirNombre(ligne[map.price]);
+    let description = map.description ? texte(ligne[map.description]) : "";
+    if (!description) description = "Description inconnue";
+    let zone = geoKey ? texte(ligne[geoKey]) : "";
+    if (!zone) zone = "Non renseigné";
+    const ville = cityKey ? texte(ligne[cityKey]) : "";
+
+    if (!facture || !code || !date) continue;
+    if (!Number.isFinite(quantite) || !Number.isFinite(prix)) continue;
+    if (facture.toUpperCase().startsWith("C")) continue;
+    if (facture.toUpperCase().startsWith("AV")) continue;
+    if (quantite <= 0 || prix <= 0) continue;
+
+    const iso = date.toISOString();
+    if (dedupActif) {
+      const cle = [facture, code, description, iso, quantite, prix, zone,
+                   map.customer ? texte(ligne[map.customer]) : ""].join("\u0001");
+      if (doublons.has(cle)) continue;
+      doublons.add(cle);
+    }
+
+    const caLigne = arrondi2(quantite * prix);
+    const mois = iso.slice(0, 7);
+    const jourIndex = (date.getUTCDay() + 6) % 7;
+    const jour = JOURS[jourIndex];
+    const client = map.customer ? texte(ligne[map.customer]) : "";
+
+    total.lignes += 1;
+    total.ca += caLigne;
+    total.quantites += quantite;
+    total.factures.add(facture);
+    if (client) total.clients.add(client);
+    total.zones.add(zone);
+    if (!premier || mois < premier) premier = mois;
+    if (!dernier || mois > dernier) dernier = mois;
+
+    if (!mensuel.has(mois)) mensuel.set(mois, {mois, chiffre_affaires: 0, factures: new Set()});
+    const m = mensuel.get(mois);
+    m.chiffre_affaires += caLigne;
+    m.factures.add(facture);
+
+    if (!regions.has(zone)) regions.set(zone, {region: zone, chiffre_affaires: 0, factures: new Set()});
+    const p = regions.get(zone);
+    p.chiffre_affaires += caLigne;
+    p.factures.add(facture);
+
+    if (ville) {
+      if (!villes.has(ville)) villes.set(ville, {ville, chiffre_affaires: 0, factures: new Set()});
+      const v = villes.get(ville);
+      v.chiffre_affaires += caLigne;
+      v.factures.add(facture);
+    }
+
+    if (!jours.has(jour)) jours.set(jour, {jour, chiffre_affaires: 0, factures: new Set()});
+    const j = jours.get(jour);
+    j.chiffre_affaires += caLigne;
+    j.factures.add(facture);
+
+    if (!estLigneService(code, description)) {
+      total.produits.add(code);
+      total.caProduits += caLigne;
+      const cleP = code + "\u0000" + description;
+      if (!produits.has(cleP)) {
+        produits.set(cleP, {stock_code: code, description, chiffre_affaires: 0});
+      }
+      produits.get(cleP).chiffre_affaires += caLigne;
+    }
+  }
+
+  if (!total.lignes) {
+    throw new Error("Aucune vente positive exploitable. Vérifiez les colonnes et les valeurs (quantité > 0, prix > 0, factures non annulées).");
+  }
+
+  const caTotal = arrondi2(total.ca);
+  const caProduits = arrondi2(total.caProduits);
+  const stats = {
+    lignes_initiales: lignes.length,
+    lignes_analysees: total.lignes,
+    chiffre_affaires_total: caTotal,
+    nombre_factures: total.factures.size,
+    nombre_clients_identifies: total.clients.size,
+    montant_moyen_ligne: arrondi2(caTotal / total.lignes),
+    quantites_vendues: total.quantites,
+    nombre_produits: total.produits.size,
+    chiffre_affaires_produits: caProduits,
+    part_produits_pct: caTotal ? arrondi2(100 * caProduits / caTotal) : 0,
+    regions_avec_ventes: total.zones.size,
+    villes_avec_ventes: villes.size,
+    premier_mois: premier,
+    dernier_mois: dernier
+  };
+
+  const mensuelTri = Array.from(mensuel.values())
+    .sort((a, b) => a.mois.localeCompare(b.mois))
+    .map(r => ({mois: r.mois, chiffre_affaires: arrondi2(r.chiffre_affaires), factures: r.factures.size}));
+
+  const produitsTri = Array.from(produits.values())
+    .sort((a, b) => (b.chiffre_affaires - a.chiffre_affaires) || a.stock_code.localeCompare(b.stock_code))
+    .slice(0, 10)
+    .map(r => ({stock_code: r.stock_code, description: r.description,
+                chiffre_affaires: arrondi2(r.chiffre_affaires)}));
+
+  const regionsTri = Array.from(regions.values())
+    .sort((a, b) => (b.chiffre_affaires - a.chiffre_affaires) || a.region.localeCompare(b.region))
+    .slice(0, 10)
+    .map(r => ({region: r.region, chiffre_affaires: arrondi2(r.chiffre_affaires),
+                factures: r.factures.size}));
+
+  const villesTri = Array.from(villes.values())
+    .sort((a, b) => (b.chiffre_affaires - a.chiffre_affaires) || a.ville.localeCompare(b.ville))
+    .slice(0, 10)
+    .map(r => ({ville: r.ville, chiffre_affaires: arrondi2(r.chiffre_affaires),
+                factures: r.factures.size}));
+
+  const joursTri = JOURS
+    .filter(j => jours.has(j))
+    .map(j => ({jour: j, chiffre_affaires: arrondi2(jours.get(j).chiffre_affaires),
+                factures: jours.get(j).factures.size}));
+
+  return {
+    stats, mensuel: mensuelTri, produits: produitsTri, regions: regionsTri,
+    villes: villesTri, jours: joursTri, geoLabel,
+    doublonsIgnores: total.lignes < lignes.length ? lignes.length - total.lignes : 0
+  };
+}
+
+function construireDonnees(resultat, fichier) {
+  const stats = resultat.stats;
+  const maintenant = new Date();
+  const dateLisible = maintenant.toLocaleString("fr-FR", {
+    day: "2-digit", month: "2-digit", year: "numeric",
+    hour: "2-digit", minute: "2-digit"
+  }).replace(":", "h").replace(",", " à");
+  return {
+    genere_le: dateLisible + " (analyse locale)",
+    devise: DEVISE,
+    geo_label: resultat.geoLabel,
+    donnees_simulees: false,
+    note_partiel: "",
+    indicateurs: stats,
+    mensuel: resultat.mensuel,
+    produits: resultat.produits,
+    regions: resultat.regions,
+    villes: resultat.villes,
+    jours: resultat.jours
+  };
+}
+
+/* ===================================================================== */
+/* 5. Interface d'import et export                                       */
+/* ===================================================================== */
+function afficherStatut(message, type) {
+  const el = document.getElementById("statut");
+  if (!el) return;
+  el.hidden = false;
+  el.className = "statut " + (type || "info");
+  el.innerHTML = message;
+}
+
+function masquerStatut() {
+  const el = document.getElementById("statut");
+  if (el) el.hidden = true;
+}
+
+function afficherProgression(visible, texte) {
+  const el = document.getElementById("uploader-progress");
+  const txt = document.getElementById("progress-texte");
+  if (!el) return;
+  el.hidden = !visible;
+  if (texte && txt) txt.textContent = texte;
+}
+
+function csvCell(v) {
+  const s = String(v == null ? "" : v);
+  return /[;",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function telechargerFichier(contenu, nom, type) {
+  const blob = new Blob([contenu], {type: type || "text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nom;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function exporterResultats() {
+  const data = etat.data;
+  if (!data || !data.indicateurs) return;
+  const lignes = [];
+  const ajouter = (titre, entetes, rows) => {
+    lignes.push([titre]);
+    lignes.push(entetes);
+    rows.forEach(r => lignes.push(r));
+    lignes.push([]);
+  };
+  ajouter("Indicateurs", ["Indicateur", "Valeur"], [
+    ["Chiffre d'affaires total (FCFA)", data.indicateurs.chiffre_affaires_total],
+    ["Lignes analysées", data.indicateurs.lignes_analysees],
+    ["Factures distinctes", data.indicateurs.nombre_factures],
+    ["Clients identifiés", data.indicateurs.nombre_clients_identifies],
+    ["Produits distincts", data.indicateurs.nombre_produits],
+    ["Quantités vendues", data.indicateurs.quantites_vendues],
+    ["Montant moyen d'une ligne (FCFA)", data.indicateurs.montant_moyen_ligne],
+    ["Zones avec ventes", data.indicateurs.regions_avec_ventes],
+    ["Premier mois", data.indicateurs.premier_mois],
+    ["Dernier mois", data.indicateurs.dernier_mois]
+  ]);
+  ajouter("Chiffre d'affaires par mois", ["Mois", "CA (FCFA)", "Factures"],
+    (data.mensuel || []).map(r => [r.mois, r.chiffre_affaires, r.factures]));
+  ajouter("Top produits", ["Code", "Description", "CA (FCFA)"],
+    (data.produits || []).map(r => [r.stock_code, r.description, r.chiffre_affaires]));
+  ajouter("Top zones", [data.geo_label || "Zone", "CA (FCFA)", "Factures"],
+    (data.regions || []).map(r => [r.region, r.chiffre_affaires, r.factures]));
+  ajouter("Top villes", ["Ville", "CA (FCFA)", "Factures"],
+    (data.villes || []).map(r => [r.ville, r.chiffre_affaires, r.factures]));
+  ajouter("Ventes par jour", ["Jour", "CA (FCFA)", "Factures"],
+    (data.jours || []).map(r => [r.jour, r.chiffre_affaires, r.factures]));
+  ajouter("Source", ["Champ", "Valeur"], [
+    ["Source", etat.source],
+    ["Généré le", data.genere_le]
+  ]);
+  const contenu = "\ufeff" + lignes.map(r => r.map(csvCell).join(";")).join("\r\n");
+  telechargerFichier(contenu, "resultats_analyse_ventes_mali.csv", "text/csv;charset=utf-8");
+  afficherStatut("✅ Résultats exportés dans <strong>resultats_analyse_ventes_mali.csv</strong>.", "ok");
+}
+
+async function traiterFichier(file) {
+  if (!file) return;
+  masquerStatut();
+  afficherProgression(true, "Lecture de " + file.name + "…");
+  try {
+    await new Promise(r => setTimeout(r, 30));
+    const estExcel = /\.(xlsx|xls)$/i.test(file.name);
+    const lignes = estExcel ? await lireExcel(file) : await lireCsv(file);
+    if (!Array.isArray(lignes) || !lignes.length) {
+      throw new Error("Le fichier ne contient aucune ligne exploitable.");
+    }
+    afficherProgression(true, "Analyse de " + entier(lignes.length) + " lignes…");
+    await new Promise(r => setTimeout(r, 30));
+    const resultat = analyserVentes(lignes);
+    const data = construireDonnees(resultat, file.name);
+    rendreTout(data, {
+      source: file.name,
+      lignesInitiales: lignes.length,
+      fichier: file.name,
+      demo: false
+    });
+    afficherStatut(
+      "✅ <strong>" + entier(resultat.stats.lignes_analysees) + " lignes analysées</strong> sur " +
+      entier(lignes.length) + " lues. Période : " + moisLisible(resultat.stats.premier_mois) +
+      " → " + moisLisible(resultat.stats.dernier_mois) + ". Aucune donnée n’a quitté votre navigateur.",
+      "ok"
+    );
+    document.getElementById("resultats").scrollIntoView({behavior: "smooth", block: "start"});
+  } catch (erreur) {
+    console.error(erreur);
+    afficherStatut("❌ " + esc(erreur.message || erreur), "err");
+  } finally {
+    afficherProgression(false);
+    const input = document.getElementById("fichier");
+    if (input) input.value = "";
+  }
+}
+
+function revenirDemonstration() {
+  if (!DEMO) return;
+  rendreTout(DEMO, {
+    source: DEMO.source_libelle || "Jeu de démonstration",
+    lignesInitiales: DEMO.indicateurs.lignes_initiales,
+    demo: true
+  });
+  afficherStatut("ℹ️ Retour au jeu de démonstration simulé « Sahel Distribution ».", "info");
+}
+
+function brancherImport() {
+  const input = document.getElementById("fichier");
+  const zone = document.getElementById("zone-depot");
+  const parcourir = document.getElementById("btn-parcourir");
+  if (parcourir && input) parcourir.addEventListener("click", () => input.click());
+  if (input) input.addEventListener("change", () => {
+    if (input.files && input.files[0]) traiterFichier(input.files[0]);
+  });
+
+  if (zone) {
+    ["dragenter", "dragover"].forEach(evt => zone.addEventListener(evt, e => {
+      e.preventDefault();
+      e.stopPropagation();
+      zone.classList.add("drag");
+    }));
+    ["dragleave", "drop"].forEach(evt => zone.addEventListener(evt, e => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (evt === "dragleave" && zone.contains(e.relatedTarget)) return;
+      zone.classList.remove("drag");
+    }));
+    zone.addEventListener("drop", e => {
+      const fichiers = e.dataTransfer && e.dataTransfer.files;
+      if (fichiers && fichiers[0]) traiterFichier(fichiers[0]);
+    });
+  }
+
+  const btnDemo = document.getElementById("btn-demo");
+  if (btnDemo) btnDemo.addEventListener("click", revenirDemonstration);
+  const btnExport = document.getElementById("btn-export");
+  if (btnExport) btnExport.addEventListener("click", exporterResultats);
+}
+
+/* ===================================================================== */
+/* 6. Installation PWA, hors ligne et démarrage                          */
+/* ===================================================================== */
+let inviteInstallation = null;
+
+function estStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+}
+
+function majBoutonsInstallation() {
+  const boutons = document.querySelectorAll("[data-install]");
+  // Le bouton reste visible même si le navigateur n'expose pas encore
+  // « beforeinstallprompt » : le clic affiche alors les instructions.
+  const indisponible = estStandalone() || location.protocol === "file:";
+  boutons.forEach(b => { b.hidden = indisponible; });
+}
+
+function brancherPwa() {
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    inviteInstallation = e;
+    majBoutonsInstallation();
+  });
+
+  document.querySelectorAll("[data-install]").forEach(bouton => {
+    bouton.addEventListener("click", async () => {
+      if (!inviteInstallation) {
+        afficherStatut("ℹ️ Utilisez le menu de votre navigateur : « Installer l’application » ou « Ajouter à l’écran d’accueil ».", "info");
+        return;
+      }
+      inviteInstallation.prompt();
+      try {
+        const choix = await inviteInstallation.userChoice;
+        if (choix && choix.outcome === "accepted") {
+          afficherStatut("✅ Application installée. Elle est maintenant accessible hors ligne.", "ok");
+        }
+      } catch (e) { /* ignoré */ }
+      inviteInstallation = null;
+      majBoutonsInstallation();
+    });
+  });
+
+  window.addEventListener("appinstalled", () => {
+    inviteInstallation = null;
+    majBoutonsInstallation();
+    afficherStatut("✅ Application installée avec succès.", "ok");
+  });
+
+  majBoutonsInstallation();
+
+  const majReseau = () => {
+    const badge = document.getElementById("etat-hors-ligne");
+    if (!badge) return;
+    badge.hidden = navigator.onLine;
+  };
+  window.addEventListener("online", majReseau);
+  window.addEventListener("offline", majReseau);
+  majReseau();
+
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(err => {
+        console.warn("Service worker non enregistré :", err);
+      });
+    });
+  }
+}
+
+function demarrer() {
+  if (!DEMO) {
+    afficherStatut("❌ Données de démonstration absentes. Relancez le pipeline Python.", "err");
+    return;
+  }
+  rendreTout(DEMO, {
+    source: DEMO.source_libelle || "Jeu de démonstration",
+    lignesInitiales: DEMO.indicateurs.lignes_initiales,
+    demo: true
+  });
+  brancherImport();
+  brancherPwa();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", demarrer);
+} else {
+  demarrer();
 }
 </script>
 </body>

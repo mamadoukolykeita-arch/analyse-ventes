@@ -1,194 +1,96 @@
 # Mini-projet Big Data — Analyse des ventes en ligne
 
-**Tableau de bord public :** <https://mamadoukolykeita-arch.github.io/analyse-ventes/>
+Ce dossier contient le code, le cahier des charges et un modèle de rapport. Le programme peut télécharger les données UCI ou lire un CSV/XLSX personnel, les examiner et les nettoyer avec Pandas, puis réaliser les agrégations avec PySpark et produire quatre graphiques.
 
-Ce projet analyse les transactions d’une boutique en ligne britannique avec
-**Pandas**, **PySpark** et **Matplotlib**, puis publie un **tableau de bord
-interactif** accessible à tous. Les données proviennent du jeu public
-[UCI Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail)
-(Chen, 2015, licence CC BY 4.0).
+## Sujet
 
-## Problématique
+**Problématique :** comment les ventes de cette boutique en ligne évoluent-elles selon le temps, le produit, le pays et le jour de la semaine ?
 
-**Comment les ventes de cette boutique évoluent-elles dans le temps et comment se
-répartissent-elles entre produits, pays et jours de la semaine ?**
-
-## Résultats du dernier lancement
-
-| Indicateur | Valeur |
-|---|---:|
-| Lignes analysées après nettoyage | 524 878 |
-| Chiffre d’affaires total | 10 642 110,80 GBP |
-| Factures distinctes | 19 960 |
-| Clients identifiés | 4 338 |
-| Produits distincts | 3 900 |
-| Quantités vendues | 5 572 420 |
-| Montant moyen d’une ligne | 20,28 GBP |
-| Pays avec des ventes | 38 |
-| Période couverte | décembre 2010 → décembre 2011 |
-
-Ces chiffres sont recalculés à chaque exécution et écrits dans
-`outputs/indicateurs.json`. Le rapport complet est dans [`rapport.md`](rapport.md).
+Le jeu UCI Online Retail décrit 541 909 lignes de transactions d’une boutique britannique, du 1er décembre 2010 au 9 décembre 2011. Une ligne représente un article inscrit sur une facture. Les montants sont en livres sterling (GBP). Source et citation : [UCI Machine Learning Repository — Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail), Chen (2015), DOI 10.24432/C5BW33. La licence indiquée par UCI est CC BY 4.0.
 
 ## Ce que le programme génère
 
-- `data/Online Retail.xlsx` et `data/online_retail.zip` : données originales UCI.
-- `outputs/ventes_nettoyees.csv` : table propre utilisée par Spark (non publiée).
-- `outputs/bilan_nettoyage.json` : manquants, doublons et volumes avant/après.
+- `data/Online Retail.xlsx` et `data/online_retail.zip` : données originales téléchargées depuis UCI.
+- `outputs/ventes_nettoyees.csv` : table nettoyée utilisée par Spark.
+- `outputs/bilan_nettoyage.json` : nombre de lignes, valeurs manquantes et doublons avant/après nettoyage.
 - `outputs/indicateurs.json` : indicateurs généraux calculés par Spark.
-- `outputs/ventes_mensuelles.csv`, `top_produits.csv`, `ventes_par_pays.csv`,
-  `ventes_par_jour.csv` : tableaux agrégés.
-- Quatre graphiques PNG dans `outputs/`.
-- `outputs/presentation_analyse_ventes.pptx` : présentation orale de 12 slides.
-- `docs/` : tableau de bord statique autonome prêt pour GitHub Pages.
+- `outputs/ventes_mensuelles.csv`, `top_produits.csv`, `ventes_par_pays.csv`, `ventes_par_jour.csv` : tableaux d’agrégats.
+- Quatre fichiers PNG : chiffre d’affaires mensuel, produits, pays et jour de la semaine.
+- `data/test_ventes.csv` : petit exemple fictif pour essayer l’import d’un fichier personnel.
 
-## Démarrage rapide
+## Lancer dans VS Code
 
-### Prérequis
+### 1. Préparer l’environnement
 
-- **Python 3.11 à 3.13** (testé avec Python 3.13).
-- **Java 17 ou 21** pour PySpark 4. Vérifier avec `java -version`.
+Ouvre le dossier `projet_analyse_ventes` dans VS Code. Il faut Python 3.10 ou 3.11 et Java 17. Vérifie que Java est accessible dans le terminal de VS Code avec `java -version`.
 
-Sur macOS, si Java 17 n’est pas installé :
+Dans le terminal intégré, crée l’environnement Python :
 
 ```bash
-brew install openjdk@17
-export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
-export PATH="$JAVA_HOME/bin:$PATH"
+python -m venv .venv
 ```
 
-### Installation et exécution
+Active-le :
 
 ```bash
-cd Projet_analyse_ventes
-python3 -m venv .venv
-source .venv/bin/activate          # Windows : .venv\Scripts\activate
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+```
+
+Installe les bibliothèques :
+
+```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+```
+
+Dans VS Code, choisis l’interpréteur situé dans `.venv`, puis lance `src/analyse_ventes.py` avec le bouton Run ou cette commande :
+
+```bash
 python src/analyse_ventes.py
 ```
 
-Au premier lancement, Internet est nécessaire pour télécharger l’archive UCI
-(environ 23 Mo). L’exécution complète prend quelques minutes : lecture du fichier
-Excel, nettoyage Pandas, agrégations Spark, graphiques et rapport.
-
-### Raccourcis (Makefile)
+Sans option, le programme télécharge et analyse le fichier UCI. Pour analyser ton propre fichier, place un CSV ou un classeur XLSX dans le dossier `data/`, puis passe son chemin avec `--input` :
 
 ```bash
-make install   # crée .venv et installe les dépendances
-make run       # lance le pipeline complet
-make test      # lance pytest
-make serve     # prévisualise docs/ sur http://localhost:8765
-make presentation  # régénère uniquement le PPTX
+python src/analyse_ventes.py --input data/test_ventes.csv
 ```
 
-Le Makefile détecte Java 17 via Homebrew, ou utilise `JAVA_HOME` s’il est déjà
-défini.
+Tu peux aussi passer un chemin complet, par exemple `--input "/chemin/vers/mes_ventes.xlsx"`. Les colonnes obligatoires sont le numéro de facture, le code produit, la quantité, la date, le prix unitaire et le pays. Le programme reconnaît notamment `InvoiceNo`/`invoice_no`/`numero_de_facture`, `StockCode`/`code_produit`, `Quantity`/`quantite`, `InvoiceDate`/`date_facture`, `UnitPrice`/`prix_unitaire`, `Country`/`pays`. La description du produit et l’identifiant client sont facultatifs. Pour les CSV, utilise des nombres avec un point décimal, comme `5.00`.
 
-### Lancer les tests
+Le fichier `data/test_ventes.csv` contient uniquement des valeurs fictives. Avec les règles de nettoyage du programme, il doit rester 5 lignes de vente et le chiffre d’affaires correspondant doit être de 37 GBP. C’est un contrôle rapide de l’import ; utilise ton propre fichier ou le jeu UCI pour ton analyse finale.
 
-```bash
-source .venv/bin/activate
-pytest -q
-```
+Dans les deux modes, le fichier nettoyé, les indicateurs et les graphiques sont créés dans `outputs/`. Au premier lancement sans `--input`, Internet est nécessaire pour récupérer le fichier UCI. Si macOS affiche une erreur Java, installe un JDK 17 puis redémarre VS Code.
 
-Les tests couvrent les règles de nettoyage, le calcul des montants, les
-agrégations PySpark (mois, produits, pays, jours) et la génération du tableau de
-bord. Java 17/21 doit être disponible pour les tests Spark.
+## Utiliser le notebook dans VS Code
 
-### Voir le tableau de bord en local
-
-```bash
-python -m http.server 8765 --directory docs
-```
-
-Puis ouvrir <http://localhost:8765/>. Le site fonctionne aussi en ouvrant
-directement `docs/index.html` : les données sont embarquées et Plotly est copié
-en local.
-
-## Présentation orale
-
-`make presentation` génère `outputs/presentation_analyse_ventes.pptx` (12 slides)
-à partir des résultats réels : problématique, données, méthode, nettoyage,
-indicateurs, quatre graphiques, recommandations et limites. Le fichier est aussi
-copié dans `docs/assets/` et téléchargeable depuis le tableau de bord public.
-
-## Structure du projet
-
-```text
-Projet_analyse_ventes/
-├── src/
-│   ├── analyse_ventes.py        # pipeline complet (collecte → dashboard)
-│   ├── generer_presentation.py  # présentation PPTX de 12 slides
-│   └── dashboard_template.html  # modèle du tableau de bord
-├── tests/
-│   ├── test_nettoyage.py        # règles Pandas
-│   └── test_agregations.py      # Spark + génération du dashboard
-├── data/                        # données brutes (ignorées par Git)
-├── outputs/                     # résultats du lancement (ignorés par Git)
-├── docs/                        # site publié par GitHub Pages
-├── cahier_des_charges.md/.pdf
-├── rapport.md                   # rempli automatiquement avec les vrais chiffres
-├── guide_oral.md
-├── notebook_vscode.ipynb
-├── requirements.txt
-├── Makefile
-├── LICENSE
-└── pytest.ini
-```
+Le fichier `notebook_vscode.ipynb` est facultatif : il permet de suivre les étapes dans un notebook Jupyter ouvert directement dans VS Code. Installe l’extension Jupyter dans VS Code, ouvre le notebook, sélectionne l’interpréteur `.venv`, puis exécute les cellules dans l’ordre. Le script `src/analyse_ventes.py` reste le lancement principal.
 
 ## Comment lire le code
 
-1. `telecharger_donnees()` récupère l’archive UCI et extrait le classeur Excel.
-2. `nettoyer_ventes()` applique les règles de qualité et calcule
-   `line_total = quantity × unit_price`.
-3. `agreger_ventes()` utilise Spark pour produire les indicateurs et les
-   regroupements mensuels, produits, pays et jours.
-4. `creer_graphiques()` génère les quatre PNG du rapport.
-5. `remplir_rapport()` écrit `rapport.md` avec les chiffres réellement calculés.
-6. `generer_dashboard()` construit `docs/` (HTML + Plotly + JSON + images).
-7. `main()` orchestre l’ensemble.
+1. `telecharger_donnees()` récupère l’archive et en extrait le classeur.
+2. `preparer_donnees()` utilise Pandas pour observer les manquants et doublons, convertir les types, retirer les lignes impropres à une analyse des ventes et calculer `line_total = quantity × unit_price`.
+3. `analyser_avec_spark()` ouvre une session Spark locale, lit le CSV nettoyé et calcule les indicateurs et regroupements distribués.
+4. `creer_graphiques()` transforme les petits tableaux agrégés en graphiques Matplotlib.
+5. `main()` orchestre ces étapes dans l’ordre.
 
 ## Règles de préparation
 
-- Les lignes sans numéro de facture, code produit, date, quantité, prix ou pays
-  sont retirées.
+- Les lignes sans numéro de facture, code produit, date, quantité, prix ou pays sont retirées.
 - Les descriptions absentes sont remplacées par « Description inconnue ».
 - Les doublons de ligne strictement identiques sont retirés.
-- Les factures commençant par `C` (annulations), les quantités ≤ 0 et les prix
-  ≤ 0 sont exclus de l’analyse des ventes positives.
-- Les identifiants clients manquants sont conservés : ils n’empêchent pas de
-  calculer le chiffre d’affaires.
-- Le classement des produits ne retient que les références produit
-  (`5 chiffres`, éventuellement suivis de lettres). Le port, les frais et les
-  bons cadeaux restent dans le chiffre d’affaires total mais sont exclus du top
-  produits.
+- Les factures dont le numéro commence par `C`, les quantités négatives ou nulles et les prix nuls ou négatifs sont exclus des ventes positives.
+- Les identifiants clients manquants sont gardés : ils n’empêchent pas de calculer les ventes.
 
-## Publier le tableau de bord (GitHub Pages)
+Ces règles sont des choix d’analyse à expliquer. Les annulations et retours ne sont pas étudiés dans cette première version.
 
-Le dossier `docs/` est déjà prêt. Pour le republier après une nouvelle analyse :
+## Pour présenter le projet
 
-```bash
-git add docs rapport.md
-git commit -m "Mise à jour des résultats"
-git push
-```
-
-Sur GitHub : **Settings → Pages → Source : Deploy from a branch → main / docs**.
-Le lien public reste stable et n’expire pas tant que le dépôt existe.
+Ne récite pas les résultats sans les comprendre. Après exécution, ouvre `outputs/indicateurs.json` et les quatre images. Pour chaque graphique, explique : la question posée, les axes, ce qui ressort, et une limite. Utilise `rapport.md` pour écrire les conclusions à partir des chiffres effectivement produits sur ton ordinateur.
 
 ## Limites
 
-Le jeu décrit une seule entreprise et une période historique courte
-(2010-2011). Le chiffre d’affaires calculé n’est pas le bénéfice : les coûts ne
-sont pas fournis. Une valeur élevée peut venir du nombre d’articles, du prix, ou
-des deux. Les résultats ne permettent pas de conclure sur l’ensemble du commerce
-en ligne. Les annulations et retours ne sont pas étudiés dans cette version.
-
-## Référence
-
-Chen, D. (2015). *Online Retail* [jeu de données]. UCI Machine Learning
-Repository. DOI : [10.24432/C5BW33](https://doi.org/10.24432/C5BW33).
-Licence CC BY 4.0 indiquée par UCI.
-
-Le code de ce projet est distribué sous licence MIT (voir [`LICENSE`](LICENSE)).
+Le jeu décrit une seule entreprise et une période historique courte. Le chiffre d’affaires calculé n’est pas le bénéfice : les coûts ne sont pas fournis. Une valeur élevée peut venir du nombre d’articles, du prix, ou des deux. Les résultats ne permettent pas de conclure sur l’ensemble du commerce en ligne.
